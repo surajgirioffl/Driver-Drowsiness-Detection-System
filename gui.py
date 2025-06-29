@@ -131,7 +131,7 @@ class App:
         # self is required for image_for_tkinter to persist, otherwise it will be destroyed by garbage collection
         self.image_label.config(image=self.image_for_tkinter)  # Update the image label with the new frame
 
-        self.root.after(5, self.sync_frame)  # Schedule the next frame capture after 5 milliseconds
+        self.root.after(2, self.sync_frame)  # Schedule the next frame capture after 5 milliseconds
 
 
 def main() -> None:
