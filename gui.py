@@ -11,6 +11,7 @@ import tkinter as tk
 from tkinter import ttk
 from utils import video
 import cv2 as cv
+from PIL import ImageTk, Image
 
 
 class App:
@@ -77,7 +78,7 @@ class App:
             camera = camera.split(":")[0]  # Extract the camera index
         self.start_camera(camera)
 
-    def destroy_initial_widgets(self):
+    def __destroy_initial_widgets(self):
         """
         Destroy the initial widgets and create the camera label.
         """
@@ -94,13 +95,43 @@ class App:
             camera_value = int(camera_value)
             camera_name = self.camera_available[camera_value]
         else:
+            # in case of IP camera, we directly use the URL
             camera_name = camera_value
 
-        self.destroy_initial_widgets()
+        self.__destroy_initial_widgets()
 
         # Starting the video capture
         self.camera_label = tk.Label(self.root, text=f"Camera: {camera_name}", font=("Arial", 18, "bold", "underline"))
-        self.camera_label.pack(pady=10)
+        self.camera_label.pack(pady=20)
+
+        self.camera = cv.VideoCapture(camera_value)
+        if not self.camera.isOpened():  # Check if the camera is opened successfully
+            self.camera_label.config(text=f"Error: Failed to open camera - {camera_name}.")
+            return
+
+        # Create a label to display the camera feed
+        self.image_label = tk.Label(self.root)
+        self.image_label.pack(pady=10)
+
+        # Start the frame synchronization
+        self.sync_frame()
+
+    def sync_frame(self):
+        status, frame = self.camera.read()  # Read a frame to ensure the camera is working
+        if not status:
+            self.camera_label.config(text=f"Error: Failed to read frame from camera.")
+            return
+
+        # OpenCV return Numpy array and in BGR format, we need to convert it to RGB format
+        frame_rgb = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
+        # Convert the frame to a PIL Image and display it
+        image = Image.fromarray(frame_rgb)
+        image.thumbnail((500, 500))  # Resize the image to fit the label
+        self.image_for_tkinter = ImageTk.PhotoImage(image)  # ImageTk converts the PIL Image to a format that Tkinter can use
+        # self is required for image_for_tkinter to persist, otherwise it will be destroyed by garbage collection
+        self.image_label.config(image=self.image_for_tkinter)  # Update the image label with the new frame
+
+        self.root.after(5, self.sync_frame)  # Schedule the next frame capture after 5 milliseconds
 
 
 def main() -> None:
