@@ -43,7 +43,7 @@ class App:
         )
         self.dropdown.bind("<<ComboboxSelected>>", self.camera_dropdown_changed)
         self.dropdown.set("Select Camera")
-        self.dropdown.pack()
+        self.dropdown.pack(pady=10)
 
         # IP camera entry field if required
         self.ip_entry_label = tk.Label(self.root, text="Enter IP Camera URL", font=("Arial", 14, "bold"))
