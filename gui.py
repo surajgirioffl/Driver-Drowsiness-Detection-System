@@ -9,9 +9,10 @@
 from typing import List
 import tkinter as tk
 from tkinter import ttk
-from utils import video
 import cv2 as cv
 from PIL import ImageTk, Image
+from utils import video
+from utils.detector import Detector
 
 
 class App:
@@ -24,6 +25,7 @@ class App:
         self.root.geometry(size)  # Set the window size
         self.root.resizable(False, False)
         self.root.title("Driver Drowsiness Detection System")
+        self.detector = Detector()  # Initialize the detector
 
     def create_intial_widgets(self) -> None:
         cameras = video.list_available_cameras()
@@ -124,11 +126,18 @@ class App:
 
         # OpenCV return Numpy array and in BGR format, we need to convert it to RGB format
         frame_rgb = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
+
+        # Detect facial landmarks in the frame
+        res = self.detector.get_eye_landmarks(frame_rgb, frame_rgb.shape[1], frame_rgb.shape[0])  # Landmarks for the first face detected
+        if res:
+            frame_rgb, _, _ = res  # Extracting the landmarks from the result
+
         # Convert the frame to a PIL Image and display it
         image = Image.fromarray(frame_rgb)
         image.thumbnail((500, 500))  # Resize the image to fit the label
         self.image_for_tkinter = ImageTk.PhotoImage(image)  # ImageTk converts the PIL Image to a format that Tkinter can use
         # self is required for image_for_tkinter to persist, otherwise it will be destroyed by garbage collection
+
         self.image_label.config(image=self.image_for_tkinter)  # Update the image label with the new frame
 
         self.root.after(2, self.sync_frame)  # Schedule the next frame capture after 5 milliseconds
