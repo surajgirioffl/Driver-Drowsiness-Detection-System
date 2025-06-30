@@ -8,6 +8,7 @@
 
 import os
 import logging
+import gui
 
 
 def config_logging():
@@ -26,3 +27,4 @@ def config_logging():
 
 if __name__ == "__main__":
     config_logging()
+    gui.main()  # Start the GUI application
