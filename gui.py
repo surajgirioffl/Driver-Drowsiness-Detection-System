@@ -23,7 +23,7 @@ class App:
         # Create the main window
         self.root = tk.Tk()
         self.root.geometry(size)  # Set the window size
-        self.root.resizable(False, False)
+        # self.root.resizable(False, False)
         self.root.title("Driver Drowsiness Detection System")
         self.detector = Detector()  # Initialize the detector
 
