@@ -38,3 +38,46 @@ class Detector:
             return landmarks[0].landmark  # List of all 468 landmarks for the first face detected
             # Landmarks[0] returns a dictionary
         return None
+
+    def get_eye_landmarks(self, image, image_width: int, image_height: int) -> List[Dict] | None:
+        """
+        Get eye landmarks from the input image.
+        This function also draws the eye landmarks on the image for visualization.
+
+        :param image: Input image in RGB format.
+        :return: List of eye landmarks if detected, otherwise None.
+        """
+        landmarks = self.__get_all_landmarks(image)  # Landmarks for the first face detected
+        if not landmarks:
+            return None
+
+        # Extracting specific landmarks for the eyes for Eye Aspect Ratio (EAR) calculation
+        LEFT_EYE_INDEXES: List[int] = [33, 160, 158, 133, 153, 144]
+        RIGHT_EYE_INDEXES: List[int] = [362, 385, 387, 263, 373, 380]
+
+        left_eye_landmarks: List[Dict] = [landmarks[index] for index in LEFT_EYE_INDEXES]
+        right_eye_landmarks: List[Dict] = [landmarks[index] for index in RIGHT_EYE_INDEXES]
+
+        # dictionary contains x, y and z coordinates of each landmark
+        # We will skip the z coordinate as it is not needed for 2D eye tracking
+        # Note that: the landmarks are in normalized form (0 to 1), so we need to convert them to pixel coordinates.
+        # In normalized form, whole image is considered as 1x1, so we need to multiply by image width and height to get pixel coordinates.
+        # Converting normalized coordinates to pixel coordinates
+        left_eye_landmarks_px = []
+        for lm_dict in left_eye_landmarks:
+            x, y = int(lm_dict.x * image_width), int(lm_dict.y * image_height)
+            cv.circle(image, center=(x, y), radius=2, color=(0, 255, 0), thickness=2)  # Draw the landmark on the image for visualization
+            left_eye_landmarks_px.append((x, y))
+
+        right_eye_landmarks_px = []
+        for lm_dict in right_eye_landmarks:
+            x, y = int(lm_dict.x * image_width), int(lm_dict.y * image_height)
+            cv.circle(image, center=(x, y), radius=2, color=(0, 255, 0), thickness=2)  # Draw the landmark on the image for visualization
+            right_eye_landmarks_px.append((x, y))
+        return image, left_eye_landmarks_px, right_eye_landmarks_px
+
+
+if __name__ == "__main__":
+    # Example usage of the Detector class
+    detector = Detector()
+    print("Detector initialized successfully.")
