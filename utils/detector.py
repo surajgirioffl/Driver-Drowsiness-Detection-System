@@ -97,6 +97,88 @@ class DrowsinessDetector:
         x2, y2 = point2
         return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5  # **0.5 is the same as sqrt() (square root
 
+    def __calculate_EAR(self, eye_landmarks: List[tuple]) -> float:
+        """
+        Calculate the Eye Aspect Ratio (EAR) for a single eye.
+        EAR is used to determine if the eyes are closed or open.
+
+        :param eye_landmarks: List of tuples containing pixel coordinates of eye landmarks.
+        :return: The EAR for the eye.
+
+        :info:
+            * Eye Aspect Ratio (EAR) is formula to determine if the eye is closed or open.
+            * When Eye is Open EAR is high.
+            * When Eye is Closed EAR is low.
+            * 6 points are used to calculate EAR for each eye.
+                    p1 ---- p4  (horizontal)
+                    |      |
+                    p2      p6   (vertical)
+                    |      |
+                    p3 ---- p5  (vertical)
+            * Again:
+                    p1      p4      → Horizontal (corner to corner)
+                    ●-------●
+
+                    ●      ●       → Vertical (top-middle and bottom-middle)
+                    p2     p6
+
+                    ●      ●       → Vertical (top-inner and bottom-inner)
+                    p3     p5
+            * Here,
+                * p1 represents pixel of landmark 33
+                * p2 represents pixel of landmark 160
+                * p3 represents pixel of landmark 158
+                * p4 represents pixel of landmark 133
+                * p5 represents pixel of landmark 153
+                * p6 represents pixel of landmark 144.
+            * When Eye is open:
+                * Width stays same, height is high.
+            * When Eye is closed:
+                * Width remains same, height becomes near zero.
+            * Height = average of two vertical distances (p2 to p6) and (p3 to p5)
+                * height1 = distance between p2 and p6
+                * height2 = distance between p3 and p5
+            * Width = horizontal distance (p1 to p4)
+            * Formula is:
+                * EAR = (height1 + height2) / (2 * width)
+                * Note that: (height1 + height2) is divided by 2 to get average height.
+            * EAR is a ratio, so it is unitless.
+            * Note that, each point is a coordinate in 2D plane. So, to find distance between two points, we will use Euclidean distance formula.
+
+        """
+        # We have
+        # eye_landmarks = [p1, p2, p3, p4, p5, p6]
+        p1, p2, p3, p4, p5, p6 = eye_landmarks
+        height1 = self.__calculate_euclidean_distance(p2, p6)  # Vertical distance between top-middle and bottom-middle
+        height2 = self.__calculate_euclidean_distance(p3, p5)  # Vertical distance between top-inner and bottom-inner
+        width = self.__calculate_euclidean_distance(p1, p4)  # Horizontal distance between corner to corner
+
+        EAR = (height1 + height2) / (2.0 * width)  # Formula to calculate EAR
+        return EAR
+
+    def calculate_eye_aspect_ratio(self, eye_landmarks: List[tuple]) -> float:
+        """
+        Calculate the Eye Aspect Ratio (EAR) for an eye.
+        Call it for both eyes separately.
+        EAR is used to determine if the eyes are closed or open.
+
+        :param left_eye_landmarks: List of tuples containing pixel coordinates of left eye landmarks.
+        :return: The EAR for the eye.
+        """
+        return self.__calculate_EAR(eye_landmarks)
+
+    def is_eye_closed(self, eye_aspect_ratio: float, threshold: float = 0.2) -> bool:
+        """
+        Determine the eye status based on the EAR values.
+        If the EAR is below the threshold, it indicates that the eye is closed.
+        If both eyes are below the threshold, it indicates drowsiness. (Caller should call this function for both eyes separately.)
+
+        :param eye_aspect_ratio: The EAR value for the eye.
+        :param threshold: The threshold value to determine if the eye is closed.
+        :return: True if the eye is closed, False otherwise.
+        """
+        return eye_aspect_ratio < threshold  # If EAR is less than threshold, eye is closed
+
 
 if __name__ == "__main__":
     # Example usage of the Detector class
