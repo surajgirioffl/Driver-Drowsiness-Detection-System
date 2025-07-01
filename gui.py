@@ -27,6 +27,7 @@ class App:
         self.root.geometry(size)  # Set the window size
         # self.root.resizable(False, False)
         self.root.title("Driver Drowsiness Detection System")
+        self.frame_capture_interval = 2  # Interval in milliseconds to capture frame (default is 2ms)
         self.face_detector = FaceDetector()  # Initialize the Face detector
         self.drowsiness_detector = DrowsinessDetector()  # Initialize the Drowsiness detector
         self.is_drowsy = False  # Flag to indicate if the driver is drowsy
@@ -193,7 +194,18 @@ class App:
         time_diff = current_time - self.drowsiness_start_time  # Calculate the time difference (in sec)
         if time_diff > allowed_duration:
             # action to take when the driver is drowsy for more than allowed duration
-            self.alarm.play_sound()
+            self.alarm.play_sound(0.5)  # Play the alarm sound for 0.5 seconds
+            # Note that, play_sound function will call for every frame but if sound is already playing it will do nothing and return.
+
+            # We will increase volume after every 2 seconds
+            # This function will call for each frame
+            # And frame capture interval is 2ms (stored in self.frame_capture_interval)
+            # 1s = 1000ms, so 2s = 2000ms
+            # So, 2000ms we want to increase the volume by 0.1
+            # So, in 1ms we will increase the volume by 0.1/2000 = 0.00005
+            # so, in 2ms we will increase the volume by 0.0001
+            volume_increment_per_frame = (0.1 / 2000) * self.frame_capture_interval
+            self.alarm.increase_volume(volume_increment_per_frame)  # Increase the volume of the alarm sound
 
     def handle_awake_state(self) -> None:
         """
@@ -271,7 +283,7 @@ class App:
 
         self.image_label.config(image=self.image_for_tkinter)  # Update the image label with the new frame
 
-        self.root.after(2, self.sync_frame)  # Schedule the next frame capture after 5 milliseconds
+        self.root.after(self.frame_capture_interval, self.sync_frame)  # Schedule the next frame capture after 2(default) milliseconds
 
 
 def main() -> None:
