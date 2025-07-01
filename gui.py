@@ -120,6 +120,11 @@ class App:
         self.eye_status_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12), fg="green")
         self.eye_status_label.grid(row=3, column=1, sticky="w")
 
+        # Row 4
+        tk.Label(self.stats_frame, text="Person State:", width=15, font=("Arial", 12, "bold")).grid(row=4, column=0, sticky="w", padx=10)
+        self.person_state_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12), fg="green")
+        self.person_state_label.grid(row=4, column=1, sticky="w")
+
     def start_camera(self, camera_value: str | int = 0):
         """
         Start the video capture.
@@ -181,12 +186,16 @@ class App:
             is_right_closed = self.drowsiness_detector.is_eye_closed(right_EAR)
             if is_left_closed and is_right_closed:
                 self.eye_status_label.config(text="Both Eyes Closed", fg="red")
+                self.person_state_label.config(text="Drowsy", fg="red")
             elif is_left_closed:
                 self.eye_status_label.config(text="Left Eye Closed", fg="orange")
+                self.person_state_label.config(text="Blink", fg="orange")
             elif is_right_closed:
                 self.eye_status_label.config(text="Right Eye Closed", fg="orange")
+                self.person_state_label.config(text="Blink", fg="orange")
             else:
                 self.eye_status_label.config(text="Both Eyes Open", fg="green")
+                self.person_state_label.config(text="Awake", fg="green")
 
         # Convert the frame to a PIL Image and display it
         image = Image.fromarray(frame_rgb)
