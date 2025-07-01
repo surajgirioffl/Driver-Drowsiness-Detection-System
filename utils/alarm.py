@@ -21,11 +21,16 @@ class Alarm:
     def play_sound(self, loop: bool = True, volume: float = 0.5) -> None:
         """
         Play the sound file.
+        Note that: It will handle the case where the sound is already playing.
+        Means if the sound is already playing, it will simply return without doing anything.
 
         :param loop: If True, the sound will loop indefinitely until stopped.
         :param volume: Volume level for the sound, default is 0.5 (50%). Must be between 0.0(min) and 1.0(max)
         :return: None
         """
+        if self.is_playing:
+            return  # If sound is already playing, do nothing
+
         self.alert_sound.set_volume(volume)  # Set the volume level
         if loop:
             self.alert_sound.play(loops=-1)  # Loop indefinitely
