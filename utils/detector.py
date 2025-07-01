@@ -77,6 +77,11 @@ class FaceDetector:
         return image, left_eye_landmarks_px, right_eye_landmarks_px
 
 
+class DrowsinessDetector:
+    def __init__(self) -> None:
+        pass
+
+
 if __name__ == "__main__":
     # Example usage of the Detector class
     detector = FaceDetector()
