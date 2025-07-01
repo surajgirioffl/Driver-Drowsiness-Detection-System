@@ -90,6 +90,36 @@ class App:
         self.ip_entry.destroy()
         self.start_button.destroy()
 
+    def pack_stats_widgets(self):
+        """
+        Pack the widgets for displaying different stats like EAR, eye status, etc.
+        This method can be used to display additional information about the camera feed.
+        This will display different information after the camera feed starts.
+        So, must call only after the camera feed starts.
+        """
+        self.stats_frame = tk.Frame(self.root, bg="white", bd=2, relief="groove")  # bd is border width, relief is the type of border
+        self.stats_frame.pack(pady=10)
+
+        # Row 0
+        tk.Label(self.stats_frame, text="Left EAR:", width=15, font=("Arial", 12, "bold")).grid(row=0, column=0, sticky="w", padx=10)
+        self.left_ear_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12))
+        self.left_ear_label.grid(row=0, column=1, sticky="w")
+
+        # Row 1
+        tk.Label(self.stats_frame, text="Right EAR:", width=15, font=("Arial", 12, "bold")).grid(row=1, column=0, sticky="w", padx=10)
+        self.right_ear_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12))
+        self.right_ear_label.grid(row=1, column=1, sticky="w")
+
+        # Row 2
+        tk.Label(self.stats_frame, text="Average EAR:", width=15, font=("Arial", 12, "bold")).grid(row=2, column=0, sticky="w", padx=10)
+        self.avg_ear_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12))
+        self.avg_ear_label.grid(row=2, column=1, sticky="w")
+
+        # Row 3
+        tk.Label(self.stats_frame, text="Eye Status:", width=15, font=("Arial", 12, "bold")).grid(row=3, column=0, sticky="w", padx=10)
+        self.eye_status_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12), fg="green")
+        self.eye_status_label.grid(row=3, column=1, sticky="w")
+
     def start_camera(self, camera_value: str | int = 0):
         """
         Start the video capture.
@@ -116,11 +146,8 @@ class App:
         self.image_label = tk.Label(self.root)
         self.image_label.pack(pady=10)
 
-        # Create a placeholder to display eye status (EAR)
-        self.EAR_label = tk.Label(self.root, text="", font=("Arial", 14, "bold"))
-        self.EAR_label.pack(pady=10)
-        self.eye_status_label = tk.Label(self.root, text="", font=("Arial", 14, "bold"))
-        self.eye_status_label.pack(pady=10)
+        # Create a placeholder to display eye statistics
+        self.pack_stats_widgets()  # Pack the stats widgets to display eye statistics
 
         # Start the frame synchronization
         self.sync_frame()
@@ -145,6 +172,10 @@ class App:
             frame_rgb, left_eye_landmarks, right_eye_landmarks = res  # Extracting the landmarks from the result
             left_EAR = self.drowsiness_detector.calculate_eye_aspect_ratio(left_eye_landmarks)
             right_EAR = self.drowsiness_detector.calculate_eye_aspect_ratio(right_eye_landmarks)
+
+            self.left_ear_label.config(text=f"{left_EAR:.2f}")
+            self.right_ear_label.config(text=f"{right_EAR:.2f}")
+            self.avg_ear_label.config(text=f"{(right_EAR+left_EAR)/2:.2f}")
 
             is_left_closed = self.drowsiness_detector.is_eye_closed(left_EAR)
             is_right_closed = self.drowsiness_detector.is_eye_closed(right_EAR)
