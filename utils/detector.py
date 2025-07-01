@@ -84,6 +84,19 @@ class DrowsinessDetector:
     def __init__(self) -> None:
         pass
 
+    def __calculate_euclidean_distance(self, point1: tuple, point2: tuple) -> float:
+        """
+        Calculate the Euclidean distance between two points.
+        :param point1: Tuple containing the x and y coordinates of the first point. Like (x1, y1)
+        :param point2: Tuple containing the x and y coordinates of the second point. Like (x2, y2)
+        :return: The Euclidean distance between the two points.
+        """
+        # It is the formula to calculate the distance between two points in a 2D space.
+        # distance = sqrt((x2 - x1)² + (y2 - y1)²)
+        x1, y1 = point1
+        x2, y2 = point2
+        return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5  # **0.5 is the same as sqrt() (square root
+
 
 if __name__ == "__main__":
     # Example usage of the Detector class
