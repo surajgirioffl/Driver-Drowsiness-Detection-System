@@ -17,3 +17,27 @@ class Alarm:
         self.is_playing = False
         mixer.init()  # Initialize the mixer module
         self.alert_sound = mixer.Sound(sound_file_path)
+
+    def play_sound(self, loop: bool = True, volume: float = 0.5) -> None:
+        """
+        Play the sound file.
+
+        :param loop: If True, the sound will loop indefinitely until stopped.
+        :param volume: Volume level for the sound, default is 0.5 (50%). Must be between 0.0(min) and 1.0(max)
+        :return: None
+        """
+        self.alert_sound.set_volume(volume)  # Set the volume level
+        if loop:
+            self.alert_sound.play(loops=-1)  # Loop indefinitely
+        else:
+            self.alert_sound.play()
+        self.is_playing = True
+
+    def stop_sound(self) -> None:
+        """
+        Stop the sound that is currently playing.
+        :return: None
+        """
+        if self.is_playing:
+            self.alert_sound.stop()
+            self.is_playing = False
