@@ -41,3 +41,23 @@ class Alarm:
         if self.is_playing:
             self.alert_sound.stop()
             self.is_playing = False
+
+    def increase_volume(self, increment: float = 0.1) -> None:
+        """
+        Increase the volume of the sound.
+        :param increment: The amount to increase the volume by. Default is 0.1.
+        :return: None
+        """
+        current_volume = self.alert_sound.get_volume()
+        new_volume = min(current_volume + increment, 1.0)
+        self.alert_sound.set_volume(new_volume)
+
+    def decrease_volume(self, decrement: float = 0.1) -> None:
+        """
+        Decrease the volume of the sound.
+        :param decrement: The amount to decrease the volume by. Default is 0.1.
+        :return: None
+        """
+        current_volume = self.alert_sound.get_volume()
+        new_volume = max(current_volume - decrement, 0.0)
+        self.alert_sound.set_volume(new_volume)
