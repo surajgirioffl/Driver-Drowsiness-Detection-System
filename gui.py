@@ -13,6 +13,7 @@ import cv2 as cv
 from PIL import ImageTk, Image
 from utils import video
 from utils.detector import FaceDetector, DrowsinessDetector
+from time import time
 
 
 class App:
@@ -27,6 +28,8 @@ class App:
         self.root.title("Driver Drowsiness Detection System")
         self.face_detector = FaceDetector()  # Initialize the Face detector
         self.drowsiness_detector = DrowsinessDetector()  # Initialize the Drowsiness detector
+        self.is_drowsy = False  # Flag to indicate if the driver is drowsy
+        self.drowsiness_start_time = None  # Time when drowsiness started
 
     def create_initial_widgets(self) -> None:
         cameras = video.list_available_cameras()
@@ -157,6 +160,50 @@ class App:
         # Start the frame synchronization
         self.sync_frame()
 
+    def handle_drowsiness(self, allowed_duration: int = 2) -> None:
+        """
+        Handle the drowsiness state.
+        If the driver is drowsy, we will start a timer to check for prolonged drowsiness.
+
+        :allowed_duration:
+            The duration in seconds for which the driver can be drowsy before taking action.
+            If the driver is drowsy for more than this duration, we will take action.
+            This is useful to avoid false positives(normal eye movement) and to ensure that we only take action when the driver is actually drowsy.
+            Default is 2 seconds.
+        :return: None
+
+        :info:
+            * We have two ways to handle drowsiness:
+                * Time Based - If the driver is drowsy for more than 3 seconds, we will take action.
+                * Frame Based - If the driver is drowsy for more than n frames(say 50), we will take action.
+            * We will use the time based approach for now.
+                * Time Based approach is more reliable as it takes into account the time the driver is drowsy.
+        """
+        # if first time drowsiness is detected, we will start the timer
+        # Make sure to reset the timer if the driver is not drowsy
+        if not self.is_drowsy:
+            # Setting the drowsiness state to True and starting the timer
+            self.is_drowsy = True
+            self.drowsiness_start_time = time()  # Start the timer when the driver is first detected as drowsy
+            return
+
+        current_time = time()  # Get the current time
+        time_diff = current_time - self.drowsiness_start_time  # Calculate the time difference (in sec)
+        if time_diff > allowed_duration:
+            # action to take when the driver is drowsy for more than allowed duration
+            pass
+
+    def handle_awake_state(self) -> None:
+        """
+        Handle the awake state of the driver.
+        Mainly used to reset the drowsiness state and related variables when the driver is awake again.
+
+        :return: None
+        """
+        # if driver is awake, reset the drowsiness state
+        self.drowsiness_start_time = None
+        self.is_drowsy = False  # Reset the drowsiness flag
+
     def sync_frame(self):
         status, frame = self.camera.read()  # Read a frame to ensure the camera is working
         if not status:
@@ -185,17 +232,23 @@ class App:
             is_left_closed = self.drowsiness_detector.is_eye_closed(left_EAR)
             is_right_closed = self.drowsiness_detector.is_eye_closed(right_EAR)
             if is_left_closed and is_right_closed:
+                # This is drowsiness state, both eyes are closed
                 self.eye_status_label.config(text="Both Eyes Closed", fg="red")
                 self.person_state_label.config(text="Drowsy", fg="red")
+                self.handle_drowsiness()
+
             elif is_left_closed:
                 self.eye_status_label.config(text="Left Eye Closed", fg="orange")
                 self.person_state_label.config(text="Blink", fg="orange")
+                self.handle_awake_state()  # Reset drowsiness state if only one eye is closed
             elif is_right_closed:
                 self.eye_status_label.config(text="Right Eye Closed", fg="orange")
                 self.person_state_label.config(text="Blink", fg="orange")
+                self.handle_awake_state()  # Reset drowsiness state if only one eye is closed
             else:
                 self.eye_status_label.config(text="Both Eyes Open", fg="green")
                 self.person_state_label.config(text="Awake", fg="green")
+                self.handle_awake_state()  # Reset drowsiness state if both eyes are open
 
         # Convert the frame to a PIL Image and display it
         image = Image.fromarray(frame_rgb)
