@@ -12,7 +12,7 @@ from tkinter import ttk
 import cv2 as cv
 from PIL import ImageTk, Image
 from utils import video
-from utils.detector import Detector
+from utils.detector import FaceDetector
 
 
 class App:
@@ -25,7 +25,7 @@ class App:
         self.root.geometry(size)  # Set the window size
         # self.root.resizable(False, False)
         self.root.title("Driver Drowsiness Detection System")
-        self.detector = Detector()  # Initialize the detector
+        self.detector = FaceDetector()  # Initialize the Face detector
 
     def create_intial_widgets(self) -> None:
         cameras = video.list_available_cameras()
