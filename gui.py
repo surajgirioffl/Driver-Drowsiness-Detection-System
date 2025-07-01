@@ -165,7 +165,7 @@ class App:
         Handle the drowsiness state.
         If the driver is drowsy, we will start a timer to check for prolonged drowsiness.
 
-        :allowed_duration:
+        :param allowed_duration:
             The duration in seconds for which the driver can be drowsy before taking action.
             If the driver is drowsy for more than this duration, we will take action.
             This is useful to avoid false positives(normal eye movement) and to ensure that we only take action when the driver is actually drowsy.
