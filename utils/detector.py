@@ -11,6 +11,7 @@ import mediapipe as mp
 import mediapipe.python.solutions.face_mesh as mp_face_mesh
 import mediapipe.python.solutions.drawing_utils as mp_drawing
 import cv2 as cv
+from PIL import Image
 
 
 class FaceDetector:
@@ -39,7 +40,7 @@ class FaceDetector:
             # Landmarks[0] returns a dictionary
         return None
 
-    def get_eye_landmarks(self, image, image_width: int, image_height: int) -> List[Dict] | None:
+    def get_eye_landmarks(self, image, image_width: int, image_height: int) -> List[Image, List, List] | None:
         """
         Get eye landmarks from the input image.
         This function also draws the eye landmarks on the image for visualization.
