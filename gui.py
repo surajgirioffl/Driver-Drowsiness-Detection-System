@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This module provides a Graphical User interface for the application.
 @init-date: 29th June 2025 
-@last-modified: 29th June 2025
+@last-modified: 1st July 2025
 """
 
 from typing import List
@@ -12,7 +12,7 @@ from tkinter import ttk
 import cv2 as cv
 from PIL import ImageTk, Image
 from utils import video
-from utils.detector import FaceDetector
+from utils.detector import FaceDetector, DrowsinessDetector
 
 
 class App:
@@ -26,6 +26,7 @@ class App:
         # self.root.resizable(False, False)
         self.root.title("Driver Drowsiness Detection System")
         self.face_detector = FaceDetector()  # Initialize the Face detector
+        self.drowsiness_detector = DrowsinessDetector()  # Initialize the Drowsiness detector
 
     def create_intial_widgets(self) -> None:
         cameras = video.list_available_cameras()
@@ -115,6 +116,12 @@ class App:
         self.image_label = tk.Label(self.root)
         self.image_label.pack(pady=10)
 
+        # Create a placeholder to display eye status (EAR)
+        self.EAR_label = tk.Label(self.root, text="", font=("Arial", 14, "bold"))
+        self.EAR_label.pack(pady=10)
+        self.eye_status_label = tk.Label(self.root, text="", font=("Arial", 14, "bold"))
+        self.eye_status_label.pack(pady=10)
+
         # Start the frame synchronization
         self.sync_frame()
 
@@ -124,13 +131,31 @@ class App:
             self.camera_label.config(text=f"Error: Failed to read frame from camera.")
             return
 
+        # Flip the frame horizontally for a mirror effect
+        # This is useful for webcam applications where you want to see yourself as in a mirror.
+        # If we don't flip, the left and right will be reversed.
+        frame = cv.flip(frame, 1)
+
         # OpenCV return Numpy array and in BGR format, we need to convert it to RGB format
         frame_rgb = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
 
         # Detect facial landmarks in the frame for the first face detected
         res = self.face_detector.get_eye_landmarks(frame_rgb, frame_rgb.shape[1], frame_rgb.shape[0])
         if res:
-            frame_rgb, _, _ = res  # Extracting the landmarks from the result
+            frame_rgb, left_eye_landmarks, right_eye_landmarks = res  # Extracting the landmarks from the result
+            left_EAR = self.drowsiness_detector.calculate_eye_aspect_ratio(left_eye_landmarks)
+            right_EAR = self.drowsiness_detector.calculate_eye_aspect_ratio(right_eye_landmarks)
+
+            is_left_closed = self.drowsiness_detector.is_eye_closed(left_EAR)
+            is_right_closed = self.drowsiness_detector.is_eye_closed(right_EAR)
+            if is_left_closed and is_right_closed:
+                self.eye_status_label.config(text="Both Eyes Closed", fg="red")
+            elif is_left_closed:
+                self.eye_status_label.config(text="Left Eye Closed", fg="orange")
+            elif is_right_closed:
+                self.eye_status_label.config(text="Right Eye Closed", fg="orange")
+            else:
+                self.eye_status_label.config(text="Both Eyes Open", fg="green")
 
         # Convert the frame to a PIL Image and display it
         image = Image.fromarray(frame_rgb)
