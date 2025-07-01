@@ -6,6 +6,7 @@
 @last-modified: 1st July 2025
 """
 
+from time import time
 from typing import List
 import tkinter as tk
 from tkinter import ttk
@@ -13,7 +14,7 @@ import cv2 as cv
 from PIL import ImageTk, Image
 from utils import video
 from utils.detector import FaceDetector, DrowsinessDetector
-from time import time
+from utils.alarm import Alarm
 
 
 class App:
@@ -30,6 +31,7 @@ class App:
         self.drowsiness_detector = DrowsinessDetector()  # Initialize the Drowsiness detector
         self.is_drowsy = False  # Flag to indicate if the driver is drowsy
         self.drowsiness_start_time = None  # Time when drowsiness started
+        self.alarm = Alarm()  # Initialize the Alarm class for sound notifications
 
     def create_initial_widgets(self) -> None:
         cameras = video.list_available_cameras()
@@ -191,7 +193,7 @@ class App:
         time_diff = current_time - self.drowsiness_start_time  # Calculate the time difference (in sec)
         if time_diff > allowed_duration:
             # action to take when the driver is drowsy for more than allowed duration
-            pass
+            self.alarm.play_sound()
 
     def handle_awake_state(self) -> None:
         """
@@ -203,6 +205,7 @@ class App:
         # if driver is awake, reset the drowsiness state
         self.drowsiness_start_time = None
         self.is_drowsy = False  # Reset the drowsiness flag
+        self.alarm.stop_sound()  # Stop the alarm sound if it is playing
 
     def sync_frame(self):
         """
