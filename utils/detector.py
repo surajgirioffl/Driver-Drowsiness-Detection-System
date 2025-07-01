@@ -13,7 +13,7 @@ import mediapipe.python.solutions.drawing_utils as mp_drawing
 import cv2 as cv
 
 
-class Detector:
+class FaceDetector:
     def __init__(self) -> None:
         # Initialize the MediaPipe FaceMesh class
         self.face_mesh = mp_face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, refine_landmarks=True)
@@ -79,5 +79,5 @@ class Detector:
 
 if __name__ == "__main__":
     # Example usage of the Detector class
-    detector = Detector()
+    detector = FaceDetector()
     print("Detector initialized successfully.")
