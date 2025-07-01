@@ -28,7 +28,7 @@ class App:
         self.face_detector = FaceDetector()  # Initialize the Face detector
         self.drowsiness_detector = DrowsinessDetector()  # Initialize the Drowsiness detector
 
-    def create_intial_widgets(self) -> None:
+    def create_initial_widgets(self) -> None:
         cameras = video.list_available_cameras()
         self.camera_available = cameras
         cameras: List = [f"{index}: {name}" for index, name in cameras.items()]
@@ -201,7 +201,7 @@ class App:
 
 def main() -> None:
     app = App()
-    app.create_intial_widgets()
+    app.create_initial_widgets()
 
     # Start the main event loop
     app.root.mainloop()
