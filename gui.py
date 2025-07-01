@@ -124,7 +124,7 @@ class App:
         self.eye_status_label.grid(row=3, column=1, sticky="w")
 
         # Row 4
-        tk.Label(self.stats_frame, text="Person State:", width=15, font=("Arial", 12, "bold")).grid(row=4, column=0, sticky="w", padx=10)
+        tk.Label(self.stats_frame, text="Driver State:", width=15, font=("Arial", 12, "bold")).grid(row=4, column=0, sticky="w", padx=10)
         self.person_state_label = tk.Label(self.stats_frame, text="--", font=("Arial", 12), fg="green")
         self.person_state_label.grid(row=4, column=1, sticky="w")
 
@@ -205,6 +205,16 @@ class App:
         self.is_drowsy = False  # Reset the drowsiness flag
 
     def sync_frame(self):
+        """
+        Synchronize the frame capture and processing.
+        It handles and control the camera feed, detects facial landmarks, calculates EAR (Eye Aspect Ratio),
+        and updates the GUI with the detected information.
+        It also detect ts the drowsiness state of the driver based on the EAR values and take actions.
+
+        It is VVI method that is called repeatedly to update the camera feed and process the frames.
+        It is responsible for integrating lot of components together to make the application work.
+
+        """
         status, frame = self.camera.read()  # Read a frame to ensure the camera is working
         if not status:
             self.camera_label.config(text=f"Error: Failed to read frame from camera.")
