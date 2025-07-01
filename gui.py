@@ -25,7 +25,7 @@ class App:
         self.root.geometry(size)  # Set the window size
         # self.root.resizable(False, False)
         self.root.title("Driver Drowsiness Detection System")
-        self.detector = FaceDetector()  # Initialize the Face detector
+        self.face_detector = FaceDetector()  # Initialize the Face detector
 
     def create_intial_widgets(self) -> None:
         cameras = video.list_available_cameras()
@@ -127,8 +127,8 @@ class App:
         # OpenCV return Numpy array and in BGR format, we need to convert it to RGB format
         frame_rgb = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
 
-        # Detect facial landmarks in the frame
-        res = self.detector.get_eye_landmarks(frame_rgb, frame_rgb.shape[1], frame_rgb.shape[0])  # Landmarks for the first face detected
+        # Detect facial landmarks in the frame for the first face detected
+        res = self.face_detector.get_eye_landmarks(frame_rgb, frame_rgb.shape[1], frame_rgb.shape[0])
         if res:
             frame_rgb, _, _ = res  # Extracting the landmarks from the result
 
