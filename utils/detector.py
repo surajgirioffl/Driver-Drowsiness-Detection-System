@@ -34,6 +34,31 @@ class Tools:
         x2, y2 = point2
         return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5  # **0.5 is the same as sqrt() (square root
 
+    @staticmethod
+    def calculate_polygon_area_using_shoelace(points: List[Tuple[int, int]]) -> float:
+        """
+        Calculate the area of a polygon using the Shoelace formula.
+        See: https://en.wikipedia.org/wiki/Shoelace_formula
+        See: https://chatgpt.com/s/t_6867908cf12c81918e183bab866b58d3
+        This function calculates the area of a polygon given its vertices using the Shoelace theorem.
+        Note that: the points should be in the order of the polygon vertices (either clockwise or counterclockwise).
+
+        :param points: List of tuples containing the x and y coordinates of the polygon vertices.
+        :return: The area of the polygon.
+        """
+        # Formula:
+        # area = 0.5 x |Σ(x(i)*y(i+1) - x(i+1)*y(i))|
+        # Summation will performed from i=0 to i=n-1, where n is the number of vertices.
+        no_of_vertices = len(points)
+        area = 0.0
+
+        for i in range(no_of_vertices):
+            x1, y1 = points[i]
+            x2, y2 = points[(i + 1) % no_of_vertices]
+            # Wrap around to the first point after the last point (Last points meets the first point)
+            area += (x1 * y2) - (x2 * y1)
+        return abs(area) / 2.0  # Return the absolute value of the area divided by 2 to get the final area of the polygon
+
 
 class FaceDetector:
     def __init__(self) -> None:
