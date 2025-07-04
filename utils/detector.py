@@ -176,6 +176,20 @@ class FaceDetector:
         }
         return res
 
+    def get_face_bbox_ratio(self, bbox_area: float, image_width: int, image_height: int) -> float:
+        """
+        Get the ratio of the face wrt the image size.
+        It gives the ratio of the bounding box attributes to the image size.
+        It is used to determine the size of the face in the image.
+
+        :param bbox_attributes: Dictionary containing the bounding box attributes.
+        :param image_width: Width of the image in pixels.
+        :param image_height: Height of the image in pixels.
+
+        :return: The ratio of the face wrt the image size (float).
+        """
+        return bbox_area / (image_width * image_height)
+
 
 class DrowsinessDetector:
     def __init__(self) -> None:
