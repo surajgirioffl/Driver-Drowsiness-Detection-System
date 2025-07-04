@@ -246,6 +246,17 @@ class FaceDetector:
         """
         return Tools.calculate_euclidean_distance(left_eye_center_coordinate, right_eye_center_coordinate)
 
+    def get_eye_area(self, eye_coordinates_px: List[Tuple[int, int]]) -> float:
+        """
+        Calculate the area of the eye using the Shoelace formula.
+        This function calculates the area of the eye polygon formed by the eye landmarks.
+        Note that coordinate should be in pixel format like [(x1, y1), (x2, y2), ...] and order of points should be in clockwise or counterclockwise direction.
+
+        :param eye_coordinates_px: List of tuples containing pixel coordinates of eye landmarks. Use get_eye_landmarks_without_drawing() function to get the eye coordinates.
+        :return: The area of the eye in pixel format.
+        """
+        return Tools.calculate_polygon_area_using_shoelace(eye_coordinates_px)
+
 
 class DrowsinessDetector:
     def __init__(self) -> None:
