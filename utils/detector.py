@@ -196,7 +196,7 @@ class FaceDetector:
         It returns the center coordinates of the eye in pixel format like (2px, 3px)
         This function calculates the average of the x and y coordinates of the eye landmarks to determine the center of the eye.
 
-        :param eye_coordinates_px: List of tuples containing pixel coordinates of eye landmarks.
+        :param eye_coordinates_px: List of tuples containing pixel coordinates of eye landmarks. Use get_eye_landmarks_without_drawing() function to get the eye coordinates.
         :return: Tuple containing the center coordinates of the eye in pixel format.
         """
         x_coordinates = []
@@ -209,6 +209,17 @@ class FaceDetector:
         center_x = sum(x_coordinates) / len(x_coordinates)
         center_y = sum(y_coordinates) / len(y_coordinates)
         return (center_x, center_y)
+
+    def fetch_eye_distance(self, left_eye_center_coordinate: Tuple[int, int], right_eye_center_coordinate: Tuple[int, int]) -> float:
+        """
+        Fetch the distance between the center of left and right eye.
+        Use get_center_of_eye() function to get the center coordinates of the eyes.
+
+        :param left_eye_center_coordinate: Tuple containing the center coordinates of the left eye in pixel format.
+        :param right_eye_center_coordinate: Tuple containing the center coordinates of the right eye in pixel format.
+        :return: The distance between the center of left and right eye in pixel format.
+        """
+        return Tools.calculate_euclidean_distance(left_eye_center_coordinate, right_eye_center_coordinate)
 
 
 class DrowsinessDetector:
