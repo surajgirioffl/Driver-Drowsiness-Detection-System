@@ -27,10 +27,33 @@ class Extractor:
         self.db_path = os.path.join(CURRENT_DIR, "datasets.db")
         self.conn = sqlite.connect(self.db_path)
         self.cursor = self.conn.cursor()
+        self.__create_table()  # Create table if it does not exist
 
     def __del__(self):
         self.conn.commit()
         self.conn.close()
+
+    def __create_table(self) -> None:
+        """
+        Create a table in the database to store the extracted features.
+        """
+        self.cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS face_features(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                left_ear REAL NOT NULL,
+                right_ear REAL NOT NULL,
+                avg_ear REAL NOT NULL,
+                eye_distance_ratio REAL NOT NULL,
+                left_eye_area_ratio REAL NOT NULL,
+                right_eye_area_ratio REAL NOT NULL,
+                face_bbox_ratio REAL NOT NULL,
+                face_rotation_angle REAL NOT NULL,
+                is_drowsy INTEGER NOT NULL
+            )
+        """
+        )
+        self.conn.commit()
 
     def load_image(self, image_path: str) -> cv.Mat:
         """
@@ -76,9 +99,9 @@ class Extractor:
         right_eye_center = self.face_detector.get_center_of_eye(right_eye_landmarks_px)
         eye_distance = self.face_detector.fetch_eye_distance(left_eye_center, right_eye_center)
         data_dict["eye_distance_ratio"] = eye_distance / bbox_attributes["width"]
-        data_dict["face_bbox_ratio"] = self.face_detector.get_face_bbox_ratio(bbox_attributes["area"], width, height)
         data_dict["left_eye_area_ratio"] = self.face_detector.get_eye_area(left_eye_landmarks_px) / bbox_attributes["area"]
         data_dict["right_eye_area_ratio"] = self.face_detector.get_eye_area(right_eye_landmarks_px) / bbox_attributes["area"]
+        data_dict["face_bbox_ratio"] = self.face_detector.get_face_bbox_ratio(bbox_attributes["area"], width, height)
         data_dict["face_rotation_angle"] = self.face_detector.calculate_face_rotation_angle(left_eye_center, right_eye_center)
         data_dict["is_drowsy"] = is_drowsy
         return data_dict
