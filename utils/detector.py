@@ -190,6 +190,26 @@ class FaceDetector:
         """
         return bbox_area / (image_width * image_height)
 
+    def get_center_of_eye(self, eye_coordinates_px: List[Tuple[int, int]]) -> Tuple[Tuple[float, float], Tuple[float, float]]:
+        """
+        Get the center coordinates of the given eye.
+        It returns the center coordinates of the eye in pixel format like (2px, 3px)
+        This function calculates the average of the x and y coordinates of the eye landmarks to determine the center of the eye.
+
+        :param eye_coordinates_px: List of tuples containing pixel coordinates of eye landmarks.
+        :return: Tuple containing the center coordinates of the eye in pixel format.
+        """
+        x_coordinates = []
+        y_coordinates = []
+        for x, y in eye_coordinates_px:
+            x_coordinates.append(x)
+            y_coordinates.append(y)
+
+        # Calculate the center of the eye by taking the average of the x and y coordinates
+        center_x = sum(x_coordinates) / len(x_coordinates)
+        center_y = sum(y_coordinates) / len(y_coordinates)
+        return (center_x, center_y)
+
 
 class DrowsinessDetector:
     def __init__(self) -> None:
