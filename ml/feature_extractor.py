@@ -31,3 +31,16 @@ class Extractor:
     def __del__(self):
         self.conn.commit()
         self.conn.close()
+
+    def load_image(self, image_path: str) -> cv.Mat:
+        """
+        Load image from the given path.
+
+        :param image_path: Path to the image file.
+        :return: OpenCV Mat object representing the loaded image. (Numpy array)
+        """
+        image = cv.imread(image_path)
+        # it returns image in BGR format
+        # converting to RGB format
+        image_rgb = cv.cvtColor(image, cv.COLOR_BGR2RGB)
+        return image_rgb
