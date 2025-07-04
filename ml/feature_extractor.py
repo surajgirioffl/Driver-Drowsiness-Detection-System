@@ -55,6 +55,30 @@ class Extractor:
         )
         self.conn.commit()
 
+    def insert(self, data_dict: dict) -> None:
+        try:
+            self.cursor.execute(
+                """
+                INSERT INTO face_features(
+                    left_ear, right_ear, avg_ear, eye_distance_ratio, left_eye_area_ratio, right_eye_area_ratio, face_bbox_ratio, face_rotation_angle, is_drowsy
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    data_dict["left_ear"],
+                    data_dict["right_ear"],
+                    data_dict["avg_ear"],
+                    data_dict["eye_distance_ratio"],
+                    data_dict["left_eye_area_ratio"],
+                    data_dict["right_eye_area_ratio"],
+                    data_dict["face_bbox_ratio"],
+                    data_dict["face_rotation_angle"],
+                    data_dict["is_drowsy"],
+                ),
+            )
+            self.conn.commit()
+        except Exception as e:
+            print(f"Error: {e}")
+
     def load_image(self, image_path: str) -> cv.Mat:
         """
         Load image from the given path.
