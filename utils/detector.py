@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This module provides functions to detect drowsiness in a video stream.
 @init-date: 30th June 2025
-@last-modified: 30th June 2025
+@last-modified: 04th July 2025
 """
 
 from typing import List, Dict, Any, Tuple
@@ -99,6 +99,44 @@ class FaceDetector:
             cv.circle(image, center=(x, y), radius=2, color=(0, 255, 0), thickness=2)  # Draw the landmark on the image for visualization
             right_eye_landmarks_px.append((x, y))
         return image, left_eye_landmarks_px, right_eye_landmarks_px
+
+    def get_all_bbox_attributes(self, landmarks: List[Dict], image_width: int, image_height: int) -> dict[str, float]:
+        """
+        Get the bounding box attributes for the given landmarks.
+        It will return all attributes of bounding box in pixel format.
+
+        :param landmarks: List of landmarks. Return by get_all_landmarks() function.
+        :return: Dictionary containing the bounding box attributes in pixel format.
+        """
+
+        # Sample format of landmarks (normalized coordinates - default in MediaPipe):
+        # "landmark": [
+        #     {"x": 0.5, "y": 0.5, "z": 0.0},  # Point 1
+        #     {"x": 0.6, "y": 0.6, "z": 0.0},  # Point 2
+        #     # ... more points ...
+        x_coordinates = []
+        y_coordinates = []
+        for landmark in landmarks:
+            x_coordinates.append(landmark.x * image_width)  # Convert normalized x to pixel x
+            y_coordinates.append(landmark.y * image_height)  # Convert normalized y to pixel y
+        x_min = min(x_coordinates)
+        x_max = max(x_coordinates)
+        y_min = min(y_coordinates)
+        y_max = max(y_coordinates)
+        width = x_max - x_min  # width of the bounding box
+        height = y_max - y_min  # height of the bounding box
+        area = width * height  # area of the bounding box
+
+        res = {
+            "x_min": x_min,
+            "x_max": x_max,
+            "y_min": y_min,
+            "y_max": y_max,
+            "width": width,
+            "height": height,
+            "area": area,
+        }
+        return res
 
 
 class DrowsinessDetector:
