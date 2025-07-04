@@ -100,6 +100,44 @@ class FaceDetector:
             right_eye_landmarks_px.append((x, y))
         return image, left_eye_landmarks_px, right_eye_landmarks_px
 
+    def get_eye_landmarks_without_drawing(
+        self, landmarks: List[Dict], image_width: int, image_height: int
+    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]] | None:
+        """
+        Get eye landmarks from the given facial landmarks.
+        This function does not draw the eye landmarks on the image.
+        It is useful when you want to process the landmarks without modifying the original image.
+
+        :param landmarks: List of facial landmarks. Return by get_all_landmarks() function. Must check if landmarks is not None before calling this function.
+        :param image_width: Width of the image in pixels.
+        :param image_height: Height of the image in pixels.
+
+        :return: List of eye landmarks(in pixel format) if detected, otherwise None.
+        """
+
+        # Extracting specific landmarks for the eyes for Eye Aspect Ratio (EAR) calculation
+        LEFT_EYE_INDEXES: List[int] = [33, 160, 158, 133, 153, 144]
+        RIGHT_EYE_INDEXES: List[int] = [362, 385, 387, 263, 373, 380]
+
+        left_eye_landmarks: List[Dict] = [landmarks[index] for index in LEFT_EYE_INDEXES]
+        right_eye_landmarks: List[Dict] = [landmarks[index] for index in RIGHT_EYE_INDEXES]
+
+        # dictionary contains x, y and z coordinates of each landmark
+        # We will skip the z coordinate as it is not needed for 2D eye tracking
+        # Note that: the landmarks are in normalized form (0 to 1), so we need to convert them to pixel coordinates.
+        # In normalized form, whole image is considered as 1x1, so we need to multiply by image width and height to get pixel coordinates.
+        # Converting normalized coordinates to pixel coordinates
+        left_eye_landmarks_px = []
+        for lm_dict in left_eye_landmarks:
+            x, y = int(lm_dict.x * image_width), int(lm_dict.y * image_height)
+            left_eye_landmarks_px.append((x, y))
+
+        right_eye_landmarks_px = []
+        for lm_dict in right_eye_landmarks:
+            x, y = int(lm_dict.x * image_width), int(lm_dict.y * image_height)
+            right_eye_landmarks_px.append((x, y))
+        return left_eye_landmarks_px, right_eye_landmarks_px
+
     def get_all_bbox_attributes(self, landmarks: List[Dict], image_width: int, image_height: int) -> dict[str, float]:
         """
         Get the bounding box attributes for the given landmarks.
