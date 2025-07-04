@@ -162,7 +162,7 @@ class DrowsinessDetector:
         Call it for both eyes separately.
         EAR is used to determine if the eyes are closed or open.
 
-        :param left_eye_landmarks: List of tuples containing pixel coordinates of left eye landmarks.
+        :param eye_landmarks: List of tuples containing pixel coordinates of eye landmarks.
         :return: The EAR for the eye.
         """
         return self.__calculate_EAR(eye_landmarks)
