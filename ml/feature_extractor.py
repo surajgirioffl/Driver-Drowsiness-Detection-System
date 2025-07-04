@@ -129,3 +129,35 @@ class Extractor:
         data_dict["face_rotation_angle"] = self.face_detector.calculate_face_rotation_angle(left_eye_center, right_eye_center)
         data_dict["is_drowsy"] = is_drowsy
         return data_dict
+
+
+def main():
+    extractor = Extractor()
+    # VVI - Don't mix up
+    awake_dir = os.path.join(CURRENT_DIR, "datasets/data_source/awake")
+    awake_files = os.listdir(awake_dir)
+    total_files = len(awake_files)
+    for i, file in enumerate(awake_files):
+        image_path = os.path.join(awake_dir, file)
+        data_dict = extractor.extract_features(image_path, is_drowsy=False)  # False means awake
+        if data_dict:
+            extractor.insert(data_dict)
+        else:
+            print(f"No face detected in {image_path}")
+        print(f"Progress A: {i + 1}/{total_files}")
+
+    drowsy_dir = os.path.join(CURRENT_DIR, "datasets/data_source/drowsy")
+    drowsy_files = os.listdir(drowsy_dir)
+    total_files = len(drowsy_files)
+    for i, file in enumerate(drowsy_files):
+        image_path = os.path.join(drowsy_dir, file)
+        data_dict = extractor.extract_features(image_path, is_drowsy=True)  # True means drowsy
+        if data_dict:
+            extractor.insert(data_dict)
+        else:
+            print(f"No face detected in {image_path}")
+        print(f"Progress B: {i + 1}/{total_files}")
+
+
+if __name__ == "__main__":
+    main()
