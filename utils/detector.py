@@ -19,7 +19,7 @@ class FaceDetector:
         # Initialize the MediaPipe FaceMesh class
         self.face_mesh = mp_face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, refine_landmarks=True)
 
-    def __get_all_landmarks(self, image) -> List[Dict] | None:
+    def get_all_landmarks(self, image) -> List[Dict] | None:
         """
         Detect facial landmarks in the given image.
         This function uses MediaPipe FaceMesh to detect facial landmarks in the input image.
@@ -50,7 +50,7 @@ class FaceDetector:
         :param image: Input image in RGB format.
         :return: List of eye landmarks if detected, otherwise None.
         """
-        landmarks = self.__get_all_landmarks(image)  # Landmarks for the first face detected
+        landmarks = self.get_all_landmarks(image)  # Landmarks for the first face detected
         if not landmarks:
             return None
 
