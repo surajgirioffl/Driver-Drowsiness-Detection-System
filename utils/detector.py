@@ -63,7 +63,7 @@ class FaceDetector:
 
     def get_eye_landmarks(
         self, image, image_width: int, image_height: int
-    ) -> Tuple[Image, List[Dict[str, Any]], List[Dict[str, Any]]] | None:
+    ) -> Tuple[Image, List[Tuple[int, int]], List[Tuple[int, int]]] | None:
         """
         Get eye landmarks from the input image.
         This function also draws the eye landmarks on the image for visualization.
@@ -102,7 +102,7 @@ class FaceDetector:
 
     def get_eye_landmarks_without_drawing(
         self, landmarks: List[Dict], image_width: int, image_height: int
-    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]] | None:
+    ) -> Tuple[List[Tuple[int, int]], List[Tuple[int, int]]]:
         """
         Get eye landmarks from the given facial landmarks.
         This function does not draw the eye landmarks on the image.
@@ -112,7 +112,7 @@ class FaceDetector:
         :param image_width: Width of the image in pixels.
         :param image_height: Height of the image in pixels.
 
-        :return: List of eye landmarks(in pixel format) if detected, otherwise None.
+        :return: List of eye landmarks(in pixel format).
         """
 
         # Extracting specific landmarks for the eyes for Eye Aspect Ratio (EAR) calculation
