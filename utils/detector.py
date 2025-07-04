@@ -14,6 +14,27 @@ import cv2 as cv
 from PIL.Image import Image
 
 
+class Tools:
+    """Utility class for common mathematical calculations or others."""
+
+    def __init__(self) -> None:
+        pass
+
+    @staticmethod
+    def calculate_euclidean_distance(point1: tuple, point2: tuple) -> float:
+        """
+        Calculate the Euclidean distance between two points.
+        :param point1: Tuple containing the x and y coordinates of the first point. Like (x1, y1)
+        :param point2: Tuple containing the x and y coordinates of the second point. Like (x2, y2)
+        :return: The Euclidean distance between the two points.
+        """
+        # It is the formula to calculate the distance between two points in a 2D space.
+        # distance = sqrt((x2 - x1)² + (y2 - y1)²)
+        x1, y1 = point1
+        x2, y2 = point2
+        return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5  # **0.5 is the same as sqrt() (square root
+
+
 class FaceDetector:
     def __init__(self) -> None:
         # Initialize the MediaPipe FaceMesh class
@@ -84,19 +105,6 @@ class DrowsinessDetector:
     def __init__(self) -> None:
         pass
 
-    def __calculate_euclidean_distance(self, point1: tuple, point2: tuple) -> float:
-        """
-        Calculate the Euclidean distance between two points.
-        :param point1: Tuple containing the x and y coordinates of the first point. Like (x1, y1)
-        :param point2: Tuple containing the x and y coordinates of the second point. Like (x2, y2)
-        :return: The Euclidean distance between the two points.
-        """
-        # It is the formula to calculate the distance between two points in a 2D space.
-        # distance = sqrt((x2 - x1)² + (y2 - y1)²)
-        x1, y1 = point1
-        x2, y2 = point2
-        return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5  # **0.5 is the same as sqrt() (square root
-
     def __calculate_EAR(self, eye_landmarks: List[tuple]) -> float:
         """
         Calculate the Eye Aspect Ratio (EAR) for a single eye.
@@ -149,9 +157,9 @@ class DrowsinessDetector:
         # We have
         # eye_landmarks = [p1, p2, p3, p4, p5, p6]
         p1, p2, p3, p4, p5, p6 = eye_landmarks
-        height1 = self.__calculate_euclidean_distance(p2, p6)  # Vertical distance between top-middle and bottom-middle
-        height2 = self.__calculate_euclidean_distance(p3, p5)  # Vertical distance between top-inner and bottom-inner
-        width = self.__calculate_euclidean_distance(p1, p4)  # Horizontal distance between corner to corner
+        height1 = Tools.calculate_euclidean_distance(p2, p6)  # Vertical distance between top-middle and bottom-middle
+        height2 = Tools.calculate_euclidean_distance(p3, p5)  # Vertical distance between top-inner and bottom-inner
+        width = Tools.calculate_euclidean_distance(p1, p4)  # Horizontal distance between corner to corner
 
         EAR = (height1 + height2) / (2.0 * width)  # Formula to calculate EAR
         return EAR
