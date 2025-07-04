@@ -7,6 +7,7 @@
 """
 
 from typing import List, Dict, Any, Tuple
+from math import atan2, degrees
 import mediapipe as mp
 import mediapipe.python.solutions.face_mesh as mp_face_mesh
 import mediapipe.python.solutions.drawing_utils as mp_drawing
@@ -256,6 +257,25 @@ class FaceDetector:
         :return: The area of the eye in pixel format.
         """
         return Tools.calculate_polygon_area_using_shoelace(eye_coordinates_px)
+
+    def calculate_face_rotation_angle(self, left_eye_center: Tuple[int, int], right_eye_center: Tuple[int, int]) -> float:
+        """
+        Calculate the rotation angle of the face based on the eye centers.
+        if angle is 0, then face is looking straight, if angle is -ve, then face is looking left, if angle is +ve, then face is looking right.
+        Clockwise rotation is positive and counter-clockwise rotation is negative.
+        This is because we are subtracting right eye center from left eye center.
+
+        :param left_eye_center: Tuple containing the center coordinates of the left eye in pixel format.
+        :param right_eye_center: Tuple containing the center coordinates of the right eye in pixel format.
+        :return: The rotation angle of the face in degrees.
+        """
+        x1, y1 = left_eye_center
+        x2, y2 = right_eye_center
+        dx = x2 - x1
+        dy = y2 - y1
+
+        angle_rad = atan2(dy, dx)
+        return degrees(angle_rad)  # Convert radians to degrees
 
 
 class DrowsinessDetector:
