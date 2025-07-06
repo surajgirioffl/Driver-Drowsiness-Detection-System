@@ -143,3 +143,31 @@ class ApplicationUI:
             font=("Arial", 14, "bold"),
             command=self.stop_detection,
         ).pack(side="left", padx=20, pady=20)
+
+    def _setup_side_frame_layout(self, parent_frame: tk.Frame, stat_var_list: List[str], parent_frame_height: int) -> None:
+        # height of a single row in a grid depends upon - font size and padding(y)
+        # We have to find pady to evenly distribute the stats var in both left and right frames
+        font_size = 12
+        # height of a single row = 2*pady + height of text
+        # height of text = font_size * 1.5 (approximation, can vary with font)
+        # height of all rows i.e total frame contents = len(stat_var_list) * height of a single row
+        # parent_frame_height = len(stat_var_list) * (2*pady + height of text)
+        # Using above formula to find pady
+        pady = ((parent_frame_height / len(stat_var_list)) - (font_size * 2.5)) / 2
+        print("Actual PadY Value", pady)
+        if pady > 20:
+            pady = 20  # Limit the padding to a maximum of 20 pixels
+        if pady <= -1:
+            # It will throw error if padding is negative
+            # _tkinter.TclError: bad pad value "-1.xxxx": must be positive screen distanc
+            pady = 0
+        print("Updated PadY Value", pady)
+
+        for i, stat_var_name in enumerate(stat_var_list):
+            stat_var_label = tk.Label(parent_frame, text=f"{stat_var_name}:", width=15, font=("Arial", font_size), bg="lightgrey")
+            stat_var_label.grid(row=i, column=0, padx=5, pady=pady)
+
+            var_object = StringVar(value="--")  # Placeholder for actual data
+            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green")
+            value_label.grid(row=i, column=1, padx=5, pady=pady)
+            self.stats_variables[stat_var_name] = var_object  # Store the StringVar for later updates
