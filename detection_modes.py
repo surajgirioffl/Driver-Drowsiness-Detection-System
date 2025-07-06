@@ -1,5 +1,5 @@
 """
-@file: main.py
+@file: detection_modes.py
 @author: Suraj Kumar Giri
 @description: This module provides functionalities related to different detection modes (Use different packages and integrate their functionalities).
 @init-date: 06th July 2025
