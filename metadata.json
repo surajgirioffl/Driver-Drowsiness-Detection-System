@@ -1,5 +1,5 @@
 {
-    "prediction_modes": [
+    "detection_modes": [
         "threshold",
         "ai_model",
         "fuzzy"
