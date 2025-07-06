@@ -285,8 +285,10 @@ class ApplicationUI:
         """
         camera = self.dropdown.get()
         if camera == "IP Camera":
+            self.start_button.pack_forget()  # Hide the start
             self.ip_entry_label.pack(pady=10)
             self.ip_entry.pack(pady=5)  # Show the entry field for IP camera
+            self.start_button.pack(pady=20)  # Show the start button again. So, it will appear always at the bottom of the window.
         else:
             self.ip_entry_label.pack_forget()
             self.ip_entry.pack_forget()  # Hide the entry field for other cameras
