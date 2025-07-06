@@ -4,6 +4,11 @@
 @description: This module provides a Graphical User interface for the application.
 @init-date: 29th June 2025 
 @last-modified: 6th July 2025
+@note: This is old GUI module of the application. Deprecated on 6th July 2025.
+        * This module is not used anymore. The new GUI includes in the package `gui`.
+        * The new GUI is more advanced and has more features than this old GUI.
+        * This module is kept for reference and future use if needed.
+@warning: This module is deprecated and will be removed in future versions.
 """
 
 from time import time
