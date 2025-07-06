@@ -14,6 +14,11 @@ from tkinter import StringVar, BooleanVar
 
 # ---------------------- MAIN APPLICATION -------------------------
 class ApplicationUI:
+    """
+    This class represents the main application UI.
+    It creates the main window, menu bar, and the main layout.
+    """
+
     def __init__(
         self,
         root: tk.Tk,
@@ -22,7 +27,24 @@ class ApplicationUI:
         resizable=(True, True),
         stats_var_list: List[str] = None,
         abbreviations: Dict[str, str] = None,
-    ):
+    ) -> None:
+        """
+        Initializes the main application UI with the given parameters.
+        :param root: The root Tkinter window.
+        :param title: The title of the application window. Default is "Driver Drowsiness Detection System".
+        :param size: The size of the application window as a tuple (width, height). Default is (1000, 700).
+        :param resizable: A tuple indicating whether the window is resizable in width and height. Default is (True, True).
+        :param stats_var_list: A list of statistics variable names to be displayed in the UI. Default is None.
+                                * This is compulsory parameter, if not provided then may lead to errors or exceptions like ZeroDivisionError etc.
+                                * Maximum 40 stats variables are allowed, if more than that then UI will not be able to display them properly.
+                                * Try to pass even number of stats variables, if odd number of stats variables are passed then the last one will be displayed in the right sidebar only and may leads to little distorted grid layout.
+                                * Try to minimize the name of the stats variables.
+                                * Create a map in caller function to map the abbreviated stats variable names to their full names and pass it in `abbreviations` parameter.
+                                * Also, create a map with abbreviated names as keys and their respected value as values. So, that you can update the stats variables later in the code.
+        :param abbreviations: A dictionary of abbreviations to be displayed in the UI. Default is None.
+
+        :return: None
+        """
         self.root = root
         self.root.title(title)
         self.root.geometry(f"{size[0]}x{size[1]}")
@@ -39,6 +61,7 @@ class ApplicationUI:
 
     # ---------------------- MENUBAR --------------------------
     def create_menu(self):
+        """Create the menu bar for the application."""
         menu_bar = tk.Menu(self.root)
 
         # File Menu
@@ -67,6 +90,7 @@ class ApplicationUI:
 
     # ---------------------- MAIN LAYOUT --------------------------
     def create_layout(self):
+        """Create the main layout of the application."""
         # TOP BAR
         self.header_frame = tk.Frame(self.root, bg="lightblue", height=50)
         self.header_frame.pack(side="top", fill="x")
@@ -144,10 +168,23 @@ class ApplicationUI:
             command=self.stop_detection,
         ).pack(side="left", padx=20, pady=20)
 
-    def _setup_side_frame_layout(self, parent_frame: tk.Frame, stat_var_list: List[str], parent_frame_height: int) -> None:
+    def _setup_side_frame_layout(
+        self, parent_frame: tk.Frame, stat_var_list: List[str], parent_frame_height: int, font_size: int = 12
+    ) -> None:
+        """
+        Setup the layout for a side frame containing statistics variables.
+        :param parent_frame: The parent frame where the statistics variables will be displayed.
+                                * parent frame may be left or right frame of the first half of the window to display stats variables.
+        :param stat_var_list: A list of statistics variable names to be displayed in the frame.
+                                * It should not complete list. Instead pass only half of the list because this function will setup the layout for one side frame only at a time.
+        :param parent_frame_height: The height of the parent frame where the statistics variables will be displayed.
+        :param font_size: The font size for the labels. Default is 12.
+        :info: It dynamically calculates the padding(pady) for the labels based on the height of the parent frame and the number of statistics variables.
+                * This ensures that the labels are evenly distributed within the frame.
+        :return: None
+        """
         # height of a single row in a grid depends upon - font size and padding(y)
         # We have to find pady to evenly distribute the stats var in both left and right frames
-        font_size = 12
         # height of a single row = 2*pady + height of text
         # height of text = font_size * 1.5 (approximation, can vary with font)
         # height of all rows i.e total frame contents = len(stat_var_list) * height of a single row
@@ -188,15 +225,18 @@ class ApplicationUI:
             self.status_var.set(f"Opened file: {file_path.split('/')[-1]}")
 
     def show_abbreviations(self):
+        """Display a message box with the abbreviations used in the application."""
         message = ""
         for key, value in self.abbreviations.items():
             message += f"{key}: {value}\n"
         messagebox.showinfo(title="Abbreviations", message=message)
 
     def show_about(self):
+        """Display an about message box with application details."""
         messagebox.showinfo("About", f"{self.title}\nDeveloped by: Suraj Kumar Giri\nGuided by: Dr. Prof. Anoop Kumar Tiwari\nVersion: 1.0")
 
     def show_contact(self):
+        """Display a contact message box with developer's contact information."""
         messagebox.showinfo(title="Contact", message="\nName: Suraj Kumar Giri\nEmail: surajkumargiri2002@gmail.com\nPhone: +91 xxxxxxxxxx")
 
     # ---------------------- SETTINGS WINDOW ---------------------
