@@ -5,3 +5,141 @@
 @init-date: 06th July 2025
 @last-modified: 06th July 2025
 """
+
+from typing import List, Dict
+import tkinter as tk
+from tkinter import ttk, messagebox, filedialog
+from tkinter import StringVar, BooleanVar
+
+
+# ---------------------- MAIN APPLICATION -------------------------
+class ApplicationUI:
+    def __init__(
+        self,
+        root: tk.Tk,
+        title="Driver Drowsiness Detection System",
+        size=(1000, 700),
+        resizable=(True, True),
+        stats_var_list: List[str] = None,
+        abbreviations: Dict[str, str] = None,
+    ):
+        self.root = root
+        self.root.title(title)
+        self.root.geometry(f"{size[0]}x{size[1]}")
+        self.root.resizable(*resizable)
+
+        self.title = title
+        self.stats_var_list = stats_var_list if stats_var_list else []
+        self.abbreviations = abbreviations if abbreviations else {}
+        self.stats_variables = {}  # Dictionary to store StringVars object to update stats later
+
+        # Setup the whole layout
+        self.create_menu()
+        self.create_layout()
+
+    # ---------------------- MENUBAR --------------------------
+    def create_menu(self):
+        menu_bar = tk.Menu(self.root)
+
+        # File Menu
+        file_menu = tk.Menu(menu_bar, tearoff=0)
+        file_menu.add_command(label="Open File", command=self.open_file)
+        file_menu.add_command(label="Exit", command=self.root.quit)
+        menu_bar.add_cascade(label="File", menu=file_menu)
+
+        # Settings Menu
+        settings_menu = tk.Menu(menu_bar, tearoff=0)  # tearoff=0 means no line separating the menu from the main window
+        settings_menu.add_command(label="Preferences", command=self.open_settings)
+        menu_bar.add_cascade(label="Settings", menu=settings_menu)  # Adding Settings menu to the menu bar
+
+        # Abbreviations Menu
+        menu_bar.add_command(label="Abbreviations", command=self.show_abbreviations)
+
+        # About Menu
+        menu_bar.add_command(label="About", command=self.show_about)
+
+        # Help Menu
+        help_menu = tk.Menu(menu_bar, tearoff=0)
+        help_menu.add_command(label="Contact", command=self.show_contact)
+        menu_bar.add_cascade(label="Help", menu=help_menu)
+
+        self.root.config(menu=menu_bar)
+
+    # ---------------------- MAIN LAYOUT --------------------------
+    def create_layout(self):
+        # TOP BAR
+        self.header_frame = tk.Frame(self.root, bg="lightblue", height=50)
+        self.header_frame.pack(side="top", fill="x")
+        tk.Label(self.header_frame, text=self.title, font=("Arial", 25, "bold"), bg="lightblue").pack(pady=10)
+
+        # BOTTOM STATUS BAR
+        self.status_bar_app_status = StringVar(value="Status: Ready")
+        self.status_bar_detection_mode = StringVar(value="Detection Mode: Threshold Based")
+        self.status_bar_frame = tk.Frame(self.root, bg="#272829", height=25)
+        self.status_bar_frame.pack(side="bottom", fill="x")  # fill="x" makes it fill the horizontal space
+        # anchor="w" aligns text to the left, "e" for right
+        tk.Label(
+            self.status_bar_frame,
+            textvariable=self.status_bar_app_status,
+            anchor="w",
+            bg="#272829",
+            fg="#97DEFF",
+            font=("Arial", 12, "bold"),
+        ).pack(side="left")
+        tk.Label(
+            self.status_bar_frame,
+            textvariable=self.status_bar_detection_mode,
+            anchor="e",
+            bg="#272829",
+            fg="#97DEFF",
+            font=("Arial", 12, "bold"),
+        ).pack(side="right")
+
+        # -------------------------------------First Half of the window-------------------------------------
+        # TOP FRAME (contains left, center, right) - First Half of the window
+        self.top_frame = tk.Frame(self.root, height=500)  # Top area height
+        self.top_frame.pack(side="top", fill="x")  # Place at the top, fill horizontally
+
+        # LEFT SIDEBAR
+        self.left_frame = tk.Frame(self.top_frame, bg="lightgrey", width=300, height=500)
+        self.left_frame.pack(side="left", fill="y")  # fill="y" makes it fill the vertical space
+        mid = len(self.stats_var_list) // 2
+        self._setup_side_frame_layout(self.left_frame, self.stats_var_list[:mid], 500)
+
+        # RIGHT SIDEBAR
+        self.right_frame = tk.Frame(self.top_frame, bg="lightgrey", width=300, height=500)
+        self.right_frame.pack(side="right", fill="y")
+        self._setup_side_frame_layout(self.right_frame, self.stats_var_list[mid:], 500)
+
+        # CENTER AREA (could be a placeholder for graphs or video feed)
+        self.center_frame = tk.Frame(self.top_frame, bg="white")
+        self.center_frame.pack(expand=True, fill="both")  # fill="both" makes it fill the remaining space
+        self.camera_name_label = tk.Label(self.center_frame, text="Camera Feed", font=("Arial", 18, "bold"), bg="lightgrey")
+        self.camera_name_label.pack(pady=5)
+        self.camera_feed_label = tk.Label(self.center_frame, text="Camera Feed Placeholder", bg="white")  # To display image or video feed
+        self.camera_feed_label.pack(expand=True, fill="both", padx=20, pady=20)
+
+        # ----------------------- 2nd and last Half of the window---------------------
+        # BOTTOM FRAME (contains buttons) - Second Half of the window
+        self.bottom_frame = tk.Frame(self.root, height=300)  # Bottom area height
+        self.bottom_frame.pack(side="bottom", fill="x")  # Place at the bottom, fill horizontally
+        button_special_frame = tk.Frame(self.bottom_frame)  # to center the buttons
+        button_special_frame.pack(pady=20)
+        tk.Button(
+            button_special_frame,
+            text="Start Detection",
+            bg="#ADB36E",
+            padx=20,
+            pady=8,
+            font=("Arial", 14, "bold"),
+            command=self.start_detection,
+        ).pack(side="left", padx=20, pady=20)
+        tk.Button(
+            button_special_frame,
+            text="Stop Detection",
+            bg="#E798AE",
+            padx=20,
+            pady=8,
+            font=("Arial", 14, "bold"),
+            command=self.stop_detection,
+        ).pack(side="left", padx=20, pady=20)
