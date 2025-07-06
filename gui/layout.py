@@ -171,3 +171,62 @@ class ApplicationUI:
             value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green")
             value_label.grid(row=i, column=1, padx=5, pady=pady)
             self.stats_variables[stat_var_name] = var_object  # Store the StringVar for later updates
+
+    # ---------------------- Sample FUNCTIONS (Update these as per need) ---------------------
+    def start_detection(self):
+        self.status_bar_app_status.set("Detection Started ✅")
+        messagebox.showinfo("Detection", "Detection process started.")
+
+    def stop_detection(self):
+        self.status_bar_app_status.set("Detection Stopped ⛔")
+        messagebox.showwarning("Detection", "Detection process stopped.")
+
+    def open_file(self):
+        file_path = filedialog.askopenfilename(title="Select a File")
+        if file_path:
+            messagebox.showinfo("Selected File", f"You selected:\n{file_path}")
+            self.status_var.set(f"Opened file: {file_path.split('/')[-1]}")
+
+    def show_abbreviations(self):
+        message = ""
+        for key, value in self.abbreviations.items():
+            message += f"{key}: {value}\n"
+        messagebox.showinfo(title="Abbreviations", message=message)
+
+    def show_about(self):
+        messagebox.showinfo("About", f"{self.title}\nDeveloped by: Suraj Kumar Giri\nGuided by: Dr. Prof. Anoop Kumar Tiwari\nVersion: 1.0")
+
+    def show_contact(self):
+        messagebox.showinfo(title="Contact", message="\nName: Suraj Kumar Giri\nEmail: surajkumargiri2002@gmail.com\nPhone: +91 xxxxxxxxxx")
+
+    # ---------------------- SETTINGS WINDOW ---------------------
+    def open_settings(self):
+        settings_window = tk.Toplevel(self.root)
+        settings_window.title("Settings")
+        settings_window.geometry("300x200")
+
+        # Theme selection
+        tk.Label(settings_window, text="Select Theme:").pack(pady=5)
+        ttk.Combobox(settings_window, textvariable=self.theme_var, values=["Light", "Dark", "Blue"]).pack()
+
+        # Notification option
+        tk.Checkbutton(settings_window, text="Enable Notifications", variable=self.notif_var).pack(pady=10)
+
+        # Save Button
+        tk.Button(settings_window, text="Save & Apply", command=lambda: self.apply_settings(settings_window)).pack(pady=20)
+
+    def apply_settings(self, win):
+        # Apply logic (can also change theme dynamically)
+        messagebox.showinfo(
+            "Settings Applied", f"Theme: {self.theme_var.get()}\nNotifications: {'Enabled' if self.notif_var.get() else 'Disabled'}"
+        )
+        self.status_var.set("Settings applied.")
+        win.destroy()
+
+
+# ---------------------- RUN APPLICATION -------------------------
+if __name__ == "__main__":
+    stats_var = [f"Test {i+1}" for i in range(40)]
+    root = tk.Tk()
+    app = ApplicationUI(root, stats_var_list=stats_var, abbreviations={"EAR": "Eye Aspect Ratio", "DMS": "Driver Monitoring System"})
+    root.mainloop()
