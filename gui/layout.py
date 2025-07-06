@@ -247,7 +247,7 @@ class ApplicationUI:
         self.camera_selection_window.transient(self.root)  # Keep this window always above root
         self.camera_selection_window.grab_set()  # Prevent interaction with other windows (user must interact with it before returning to the main window)
         self.camera_selection_window.title("Select Camera")
-        self.camera_selection_window.geometry("300x300")
+        self.camera_selection_window.geometry("400x300")
 
         cameras_values_for_dropdown: List = [f"{index}: {name}" for index, name in cameras.items()]
         cameras_values_for_dropdown.append("IP Camera")
@@ -319,7 +319,7 @@ class ApplicationUI:
         settings_window = tk.Toplevel(self.root)  # Toplevel creates a new window independent of the main window
         settings_window.grab_set()  # Makes the new window modal (user must interact with it before returning to the main window)
         settings_window.title("Settings")
-        settings_window.geometry("300x200")
+        settings_window.geometry("400x400")
 
         # Save Button
         tk.Button(settings_window, text="Save & Apply", command=lambda: self.apply_settings(settings_window)).pack(pady=20)
