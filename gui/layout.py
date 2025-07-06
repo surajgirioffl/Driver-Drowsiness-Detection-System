@@ -161,7 +161,7 @@ class ApplicationUI:
         self.camera_name_label = tk.Label(self.center_frame, text="Camera Feed", font=("Arial", 18, "bold"), bg="lightgrey")
         self.camera_name_label.pack(pady=5)
         self.camera_feed_label = tk.Label(self.center_frame, text="Camera Feed Placeholder", bg="white")  # To display image or video feed
-        self.camera_feed_label.pack(expand=True, fill="both", padx=20, pady=20)
+        self.camera_feed_label.pack(expand=True, fill="both", padx=10, pady=5)
 
         # ----------------------- 2nd and last Half of the window---------------------
         # BOTTOM FRAME (contains buttons) - Second Half of the window
@@ -318,17 +318,18 @@ class ApplicationUI:
         Start the video capture based on the selected camera.
         """
         camera = self.dropdown.get()
-        if camera == "IP Camera (e.g. RTSP, HTTP)":
+        if camera == "IP Camera":
             camera = self.ip_entry.get()
         else:
             camera = camera.split(":")[0]  # Extract the camera index
 
         if camera.isdigit():
-            self.camera_index = int(camera)
-            self.camera_name = self.available_cameras[self.camera_index]  # Get the camera name from the list
+            self.camera_identifier = int(camera)  # Store camera index
+            self.camera_name = self.available_cameras[self.camera_identifier]  # Get the camera name from the list
         else:
             # in case of IP camera, we directly use the URL
-            self.camera_name = camera
+            self.camera_identifier = camera  # Store the url
+            self.camera_name = "IP Camera"  # Set a default name for IP camera
 
         self.camera_selection_window.destroy()  # Close the camera selection window
         self.camera_name_label.config(text=f"Camera: {self.camera_name}")  # Update the camera name label
