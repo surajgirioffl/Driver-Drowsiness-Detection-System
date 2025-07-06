@@ -21,6 +21,23 @@ class ApplicationUI:
     It creates the main window, menu bar, and the main layout.
     """
 
+    @staticmethod
+    def center_window(window, window_width=300, window_height=300):
+        # Calculate screen width and height
+        screen_width = window.winfo_screenwidth()  # Get the width of the screen
+        screen_height = window.winfo_screenheight()  # Get the height of the screen
+
+        # Calculate x and y coordinates for the window
+        # We are calculating the top-left corner of the window to center it on the screen
+        x = (screen_width - window_width) // 2
+        y = (screen_height - window_height) // 2
+        # means if we start drawing the window from this (x, y) position then it will be centered on the screen.
+
+        # Set the geometry of the window
+        # geometry format: ""widthxheight+x_offset+y_offset""
+        # if offset is not passed then it will be set to 0 by default and leads to top-left corner of the screen.
+        window.geometry(f"{window_width}x{window_height}+{x}+{y}")
+
     def __init__(
         self,
         root: tk.Tk,
@@ -49,7 +66,8 @@ class ApplicationUI:
         """
         self.root = root
         self.root.title(title)
-        self.root.geometry(f"{size[0]}x{size[1]}")
+        # self.root.geometry(f"{size[0]}x{size[1]}")
+        self.center_window(self.root, size[0], size[1])  # Center the window on the screen
         self.root.resizable(*resizable)
 
         self.title = title
@@ -247,7 +265,8 @@ class ApplicationUI:
         self.camera_selection_window.transient(self.root)  # Keep this window always above root
         self.camera_selection_window.grab_set()  # Prevent interaction with other windows (user must interact with it before returning to the main window)
         self.camera_selection_window.title("Select Camera")
-        self.camera_selection_window.geometry("400x300")
+        # self.camera_selection_window.geometry("400x300")
+        ApplicationUI.center_window(self.camera_selection_window, 400, 300)  # Center the window on the screen
 
         cameras_values_for_dropdown: List = [f"{index}: {name}" for index, name in cameras.items()]
         cameras_values_for_dropdown.append("IP Camera")
