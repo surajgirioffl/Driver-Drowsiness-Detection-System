@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This module provides a Graphical User interface for the application.
 @init-date: 29th June 2025 
-@last-modified: 1st July 2025
+@last-modified: 6th July 2025
 """
 
 from time import time
@@ -277,7 +277,8 @@ class App:
 
         # Convert the frame to a PIL Image and display it
         image = Image.fromarray(frame_rgb)
-        image.thumbnail((500, 500))  # Resize the image to fit the label
+        image.thumbnail((800, 600))  # Resize the image to fit within the label even if image is much larger.
+        # Above step is vvi because size of image vary due to different camera resolutions of different camera sources.
         self.image_for_tkinter = ImageTk.PhotoImage(image)  # ImageTk converts the PIL Image to a format that Tkinter can use
         # self is required for image_for_tkinter to persist, otherwise it will be destroyed by garbage collection
 
