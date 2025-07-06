@@ -1,0 +1,22 @@
+{
+    "prediction_modes": [
+        "threshold",
+        "ai_model",
+        "fuzzy"
+    ],
+    "ai_models": {
+        "decision_tree_classifier": {
+            "path": "./ml/models/ddds_dtc_model.pkl",
+            "predictors": [
+                "left_ear",
+                "right_ear",
+                "avg_ear",
+                "eye_distance_ratio",
+                "left_eye_area_ratio",
+                "right_eye_area_ratio",
+                "face_bbox_ratio",
+                "face_rotation_angle"
+            ]
+        }
+    }
+}
