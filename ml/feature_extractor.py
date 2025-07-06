@@ -3,7 +3,7 @@
 @brief: This module provides functions to extract features/attributes from image wrt driver drowsiness detection system and store them in sqlite database.
 @author: Suraj Kumar Giri
 @init-date: 4th July 2025
-@last-modified: 6th July 2025
+@last-modified: 7th July 2025
 """
 
 import os
@@ -161,6 +161,43 @@ class Extractor:
         data_dict["eye_distance_ratio"] = eye_distance / bbox_attributes["width"]
         data_dict["left_eye_area_ratio"] = self.face_detector.get_eye_area(left_eye_landmarks_px) / bbox_attributes["area"]
         data_dict["right_eye_area_ratio"] = self.face_detector.get_eye_area(right_eye_landmarks_px) / bbox_attributes["area"]
+        data_dict["face_bbox_ratio"] = self.face_detector.get_face_bbox_ratio(bbox_attributes["area"], width, height)
+        data_dict["face_rotation_angle"] = self.face_detector.calculate_face_rotation_angle(left_eye_center, right_eye_center)
+        return data_dict
+
+    def extract_all_possible_features(self, image) -> None | dict:
+        """
+        Extract features from the given image for general purpose.
+        Image should be frame captured from camera in RGB format.
+        It must be a numpy array or OpenCV Mat object.
+
+        :param image: Image in RGB format (numpy array or OpenCV Mat object).
+        :return: Dictionary containing the extracted features. None if no face is detected.
+        """
+        height = image.shape[0]
+        width = image.shape[1]
+        landmarks: List[Dict] | None = self.face_detector.get_all_landmarks(image)
+        if not landmarks:
+            return None
+
+        bbox_attributes = self.face_detector.get_all_bbox_attributes(landmarks, width, height)
+        data_dict = {}
+
+        # Fetching both eye coordinates in pixels (For different points in eye)
+        left_eye_landmarks_px, right_eye_landmarks_px = self.face_detector.get_eye_landmarks_without_drawing(landmarks, width, height)
+
+        data_dict["left_ear"] = self.drowsiness_detector.calculate_eye_aspect_ratio(left_eye_landmarks_px)
+        data_dict["right_ear"] = self.drowsiness_detector.calculate_eye_aspect_ratio(right_eye_landmarks_px)
+        data_dict["avg_ear"] = (data_dict["left_ear"] + data_dict["right_ear"]) / 2.0
+        left_eye_center = self.face_detector.get_center_of_eye(left_eye_landmarks_px)
+        right_eye_center = self.face_detector.get_center_of_eye(right_eye_landmarks_px)
+        data_dict["eye_distance"] = self.face_detector.fetch_eye_distance(left_eye_center, right_eye_center)
+        data_dict["eye_distance_ratio"] = data_dict["eye_distance"] / bbox_attributes["width"]
+        data_dict["left_eye_area"] = self.face_detector.get_eye_area(left_eye_landmarks_px)
+        data_dict["left_eye_area_ratio"] = data_dict["left_eye_area"] / bbox_attributes["area"]
+        data_dict["right_eye_area"] = self.face_detector.get_eye_area(right_eye_landmarks_px)
+        data_dict["right_eye_area_ratio"] = data_dict["right_eye_area"] / bbox_attributes["area"]
+        data_dict["face_bbox_area"] = bbox_attributes["area"]
         data_dict["face_bbox_ratio"] = self.face_detector.get_face_bbox_ratio(bbox_attributes["area"], width, height)
         data_dict["face_rotation_angle"] = self.face_detector.calculate_face_rotation_angle(left_eye_center, right_eye_center)
         return data_dict
