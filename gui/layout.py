@@ -11,6 +11,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from tkinter import StringVar, BooleanVar
 
+# from utils import video
+
 
 # ---------------------- MAIN APPLICATION -------------------------
 class ApplicationUI:
@@ -239,18 +241,83 @@ class ApplicationUI:
         """Display a contact message box with developer's contact information."""
         messagebox.showinfo(title="Contact", message="\nName: Suraj Kumar Giri\nEmail: surajkumargiri2002@gmail.com\nPhone: +91 xxxxxxxxxx")
 
+    # ---------------------- Camera Selection Window ---------------------
+    def open_camera_selection_window(self, cameras: Dict[int, str]):
+        self.camera_selection_window = tk.Toplevel(self.root)  # Toplevel creates a new window independent of the main window
+        self.camera_selection_window.transient(self.root)  # Keep this window always above root
+        self.camera_selection_window.grab_set()  # Prevent interaction with other windows (user must interact with it before returning to the main window)
+        self.camera_selection_window.title("Select Camera")
+        self.camera_selection_window.geometry("300x300")
+
+        cameras_values_for_dropdown: List = [f"{index}: {name}" for index, name in cameras.items()]
+        cameras_values_for_dropdown.append("IP Camera")
+        self.available_cameras = cameras  # Store the available cameras
+
+        # Dropdown for camera selection
+        self.dropdown = ttk.Combobox(
+            self.camera_selection_window,
+            values=cameras_values_for_dropdown,
+            justify="center",
+            state="readonly",
+            font=("Arial", 15, "bold"),
+        )
+        self.dropdown.bind("<<ComboboxSelected>>", self.camera_dropdown_changed)
+        self.dropdown.set("Select Camera")
+        self.dropdown.pack(pady=10)
+
+        #  # IP camera entry label and field
+        self.ip_entry_label = tk.Label(self.camera_selection_window, text="Enter IP Camera URL", font=("Arial", 14, "bold"))
+        self.ip_entry = tk.Entry(self.camera_selection_window, font=("Arial", 15, "bold"))
+        # self.ip_entry.pack_forget()  # Hide the entry field initially
+
+        # Button to start the application
+        self.start_button = tk.Button(self.camera_selection_window, text="Start", font=("Arial", 15, "bold"), command=self.camera_selected)
+        self.start_button.pack(pady=20)
+
+        # Must call wait_window after creating all widgets in the camera selection window
+        # This will block the main window until this window is closed
+        self.root.wait_window(self.camera_selection_window)  # Wait until this window is closed
+
+    def camera_dropdown_changed(self, event=None):
+        """
+        Handle the camera dropdown selection change.
+        Show the IP entry field if "IP Camera" is selected.
+        """
+        camera = self.dropdown.get()
+        if camera == "IP Camera":
+            self.ip_entry_label.pack(pady=10)
+            self.ip_entry.pack(pady=5)  # Show the entry field for IP camera
+        else:
+            self.ip_entry_label.pack_forget()
+            self.ip_entry.pack_forget()  # Hide the entry field for other cameras
+
+    def camera_selected(self):
+        """
+        Handle the start button click.
+        Start the video capture based on the selected camera.
+        """
+        camera = self.dropdown.get()
+        if camera == "IP Camera (e.g. RTSP, HTTP)":
+            camera = self.ip_entry.get()
+        else:
+            camera = camera.split(":")[0]  # Extract the camera index
+
+        if camera.isdigit():
+            self.camera_index = int(camera)
+            self.camera_name = self.available_cameras[self.camera_index]  # Get the camera name from the list
+        else:
+            # in case of IP camera, we directly use the URL
+            self.camera_name = camera
+
+        self.camera_selection_window.destroy()  # Close the camera selection window
+        self.camera_name_label.config(text=f"Camera: {self.camera_name}")  # Update the camera name label
+
     # ---------------------- SETTINGS WINDOW ---------------------
     def open_settings(self):
-        settings_window = tk.Toplevel(self.root)
+        settings_window = tk.Toplevel(self.root)  # Toplevel creates a new window independent of the main window
+        settings_window.grab_set()  # Makes the new window modal (user must interact with it before returning to the main window)
         settings_window.title("Settings")
         settings_window.geometry("300x200")
-
-        # Theme selection
-        tk.Label(settings_window, text="Select Theme:").pack(pady=5)
-        ttk.Combobox(settings_window, textvariable=self.theme_var, values=["Light", "Dark", "Blue"]).pack()
-
-        # Notification option
-        tk.Checkbutton(settings_window, text="Enable Notifications", variable=self.notif_var).pack(pady=10)
 
         # Save Button
         tk.Button(settings_window, text="Save & Apply", command=lambda: self.apply_settings(settings_window)).pack(pady=20)
@@ -269,4 +336,5 @@ if __name__ == "__main__":
     stats_var = [f"Test {i+1}" for i in range(40)]
     root = tk.Tk()
     app = ApplicationUI(root, stats_var_list=stats_var, abbreviations={"EAR": "Eye Aspect Ratio", "DMS": "Driver Monitoring System"})
+    app.open_camera_selection_window()  # Open camera selection window on startup
     root.mainloop()
