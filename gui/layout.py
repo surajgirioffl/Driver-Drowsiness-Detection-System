@@ -229,6 +229,16 @@ class ApplicationUI:
             value_label.grid(row=i, column=1, padx=5, pady=pady)
             self.stats_variables[stat_var_name] = var_object  # Store the StringVar for later updates
 
+    def update_stats(self, stats_data_dict: Dict[str, str]) -> None:
+        """
+        Update the statistics variables with the provided data.
+        :param stats_data_dict: A dictionary containing statistics variable names as keys and their values as values.
+                                * It should match the keys of self.stats_variables
+        :return: None
+        """
+        for stat_var, value in stats_data_dict.items():
+            self.stats_variables[stat_var].set(value)
+
     # ---------------------- Sample FUNCTIONS (Update these as per need) ---------------------
     def start_detection(self):
         self.status_bar_app_status.set("Detection Started ✅")
