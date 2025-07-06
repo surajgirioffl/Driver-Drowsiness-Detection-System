@@ -225,7 +225,7 @@ class ApplicationUI:
             stat_var_label.grid(row=i, column=0, padx=5, pady=pady)
 
             var_object = StringVar(value="--")  # Placeholder for actual data
-            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green", width=8)
+            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green", width=10)
             value_label.grid(row=i, column=1, padx=5, pady=pady)
             self.stats_variables[stat_var_name] = var_object  # Store the StringVar for later updates
 
