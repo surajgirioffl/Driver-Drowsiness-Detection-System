@@ -138,14 +138,14 @@ class App:
             # But above is required to highlight the eyes in the frame
             # Otherwise create another function to highlight eyes in the frame based on landmarks (Future Work)
             features = self.feature_extractor.extract_all_possible_features(frame_rgb)
-
-            result_dict = self.detection_mode_instance.detect_eye_state(features)
-            if result_dict["is_drowsy"]:
-                self.handle_drowsiness()
-            else:
-                self.handle_awake_state()
-            stats_data_dict = self.generate_stats_dat_dict(features, result_dict)  # Generate the stats data dictionary
-            self.application_ui.update_stats(stats_data_dict)  # Update the stats in the UI
+            if features:
+                result_dict = self.detection_mode_instance.detect_eye_state(features)
+                if result_dict["is_drowsy"]:
+                    self.handle_drowsiness()
+                else:
+                    self.handle_awake_state()
+                stats_data_dict = self.generate_stats_dat_dict(features, result_dict)  # Generate the stats data dictionary
+                self.application_ui.update_stats(stats_data_dict)  # Update the stats in the UI
 
         # ------------------- DISPLAYING FRAME ----------------------
         # Convert the frame to a PIL Image and display it
