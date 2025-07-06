@@ -42,7 +42,7 @@ class ApplicationUI:
         self,
         root: tk.Tk,
         title="Driver Drowsiness Detection System",
-        size=(1000, 700),
+        size=(1100, 700),
         resizable=(True, True),
         stats_var_list: List[str] = None,
         abbreviations: Dict[str, str] = None,
@@ -156,7 +156,7 @@ class ApplicationUI:
         self._setup_side_frame_layout(self.right_frame, self.stats_var_list[mid:], 500)
 
         # CENTER AREA (could be a placeholder for graphs or video feed)
-        self.center_frame = tk.Frame(self.top_frame, bg="white")
+        self.center_frame = tk.Frame(self.top_frame, bg="white", height=500)
         self.center_frame.pack(expand=True, fill="both")  # fill="both" makes it fill the remaining space
         self.camera_name_label = tk.Label(self.center_frame, text="Camera Feed", font=("Arial", 18, "bold"), bg="lightgrey")
         self.camera_name_label.pack(pady=5)
@@ -212,8 +212,8 @@ class ApplicationUI:
         # Using above formula to find pady
         pady = ((parent_frame_height / len(stat_var_list)) - (font_size * 2.5)) / 2
         print("Actual PadY Value", pady)
-        if pady > 20:
-            pady = 20  # Limit the padding to a maximum of 20 pixels
+        if pady > 5:
+            pady = 5  # Limit the padding to a maximum of 20 pixels
         if pady <= -1:
             # It will throw error if padding is negative
             # _tkinter.TclError: bad pad value "-1.xxxx": must be positive screen distanc
@@ -221,11 +221,11 @@ class ApplicationUI:
         print("Updated PadY Value", pady)
 
         for i, stat_var_name in enumerate(stat_var_list):
-            stat_var_label = tk.Label(parent_frame, text=f"{stat_var_name}:", width=15, font=("Arial", font_size), bg="lightgrey")
+            stat_var_label = tk.Label(parent_frame, text=f"{stat_var_name}:", width=18, font=("Arial", font_size), bg="lightgrey")
             stat_var_label.grid(row=i, column=0, padx=5, pady=pady)
 
             var_object = StringVar(value="--")  # Placeholder for actual data
-            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green")
+            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green", width=8)
             value_label.grid(row=i, column=1, padx=5, pady=pady)
             self.stats_variables[stat_var_name] = var_object  # Store the StringVar for later updates
 
