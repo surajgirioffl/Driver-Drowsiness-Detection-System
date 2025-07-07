@@ -18,5 +18,8 @@
                 "face_rotation_angle"
             ]
         }
+    },
+    "abbreviations": {
+        "EAR": "Ear Aspect Ratio"
     }
 }
