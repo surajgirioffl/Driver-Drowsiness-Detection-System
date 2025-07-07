@@ -184,3 +184,5 @@ dev/
 appdata/
 appenv/
 datasets/
+# User specific settings file
+settings.json
