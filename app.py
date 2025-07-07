@@ -60,7 +60,7 @@ class App:
         )
         self.application_ui.status_bar_detection_mode.set(f"Detection Mode: {detection_mode.replace('_', ' ').title()}")
         self.application_ui.set_streaming_func_for_detection(self.start_video_streaming, self.stop_video_streaming)
-        self.application_ui.set_settings_widow_params(self.settings, self.app_metadata)
+        self.application_ui.set_settings_widow_params(self.settings.copy(), self.app_metadata)
         self.application_ui.open_camera_selection_window(cameras)  # Open camera selection window on startup
 
     def stats_var_utility(self):
