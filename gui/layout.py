@@ -74,6 +74,7 @@ class ApplicationUI:
         self.stats_var_list = stats_var_list if stats_var_list else []
         self.abbreviations = abbreviations if abbreviations else {}
         self.stats_variables = {}  # Dictionary to store StringVars object to update stats later
+        self.is_video_streaming = False  # Flag to indicate if video streaming is active
 
         # Setup the whole layout
         self.create_menu()
@@ -242,12 +243,41 @@ class ApplicationUI:
 
     # ---------------------- Sample FUNCTIONS (Update these as per need) ---------------------
     def start_detection(self):
+        """
+        Start the video streaming and detection process.
+        Note that: Before calling this function, must call set_streaming_func_for_detection().
+        :return: None
+        """
+        if self.is_video_streaming:
+            messagebox.showwarning("Detection", "Detection process is already running.")
+            return
+
+        self.start_video_streaming_function()  # Call the function to start video streaming (camera feed)
         self.status_bar_app_status.set("Detection Started ✅")
+        self.is_video_streaming = True  # Flag to indicate that video streaming has started
         messagebox.showinfo("Detection", "Detection process started.")
 
     def stop_detection(self):
+        """
+        Stop the video streaming and detection process.
+        Note that: Before calling this function, must call set_streaming_func_for_detection().
+        :return: None
+        """
+        if self.is_video_streaming == False:
+            messagebox.showwarning("Detection", "Detection process is not running.")
+            return
+
+        self.stop_video_streaming_function()  # Call the function to stop video streaming
         self.status_bar_app_status.set("Detection Stopped ⛔")
+        self.is_video_streaming = False  # Flag to indicate that video streaming has stopped
         messagebox.showwarning("Detection", "Detection process stopped.")
+
+    def set_streaming_func_for_detection(self, start_video_streaming_function, stop_video_streaming_function):
+        """
+        Set the functions to start and stop video streaming for detection.
+        """
+        self.start_video_streaming_function = start_video_streaming_function
+        self.stop_video_streaming_function = stop_video_streaming_function
 
     def open_file(self):
         file_path = filedialog.askopenfilename(title="Select a File")

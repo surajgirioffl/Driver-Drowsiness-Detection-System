@@ -111,6 +111,26 @@ class App:
         # Start the frame synchronization
         self.sync_frame()
 
+    def stop_video_streaming(self):
+        """
+        Stop the video streaming and release the camera resources.
+        Also stop the frame recapture interval. So, all the resources related to the camera will be released.
+        Change application state to normal and reset all stats to N/A.
+
+        :return: None
+        """
+        if self.camera:
+            self.camera.release()  # Release the camera
+            self.camera = None
+
+        # Stop the frame recapture interval if it is running
+        # It was created using self.root.after() method
+        # We can cancel it using self.root.after_cancel() method
+        # It requires the ID of after() method.
+        if self.frame_recapture_after_interval_id:
+            self.root.after_cancel(self.frame_recapture_after_interval_id)
+            self.frame_recapture_after_interval_id = None  # Reset the interval ID
+
     def sync_frame(self):
         """
         Synchronize the frame capture and processing.
@@ -167,7 +187,8 @@ class App:
 
         self.application_ui.camera_feed_label.config(image=self.image_for_tkinter)  # Update the image label with the new frame
 
-        self.root.after(self.frame_capture_interval, self.sync_frame)  # Schedule the next frame capture after 2(default) milliseconds
+        # Schedule the next frame capture after 2(default) milliseconds
+        self.frame_recapture_after_interval_id = self.root.after(self.frame_capture_interval, self.sync_frame)
 
     def handle_drowsiness(self, allowed_duration: int = 2) -> None:
         """
@@ -247,7 +268,8 @@ class App:
 
 def main():
     app = App()
-    app.start_video_streaming()  # Start the video stream after initializing the app
+    app.application_ui.set_streaming_func_for_detection(app.start_video_streaming, app.stop_video_streaming)
+    app.application_ui.start_detection()  # Start the video stream after initializing the app
     app.root.mainloop()  # Start the main event loop of the application
 
 
