@@ -6,12 +6,12 @@
 @last-modified: 06th July 2025
 """
 
+import os
 from typing import List, Dict
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from tkinter import StringVar, BooleanVar
-
-# from utils import video
+from utils import tools
 
 
 # ---------------------- MAIN APPLICATION -------------------------
@@ -377,21 +377,130 @@ class ApplicationUI:
 
     # ---------------------- SETTINGS WINDOW ---------------------
     def open_settings(self):
-        settings_window = tk.Toplevel(self.root)  # Toplevel creates a new window independent of the main window
-        settings_window.grab_set()  # Makes the new window modal (user must interact with it before returning to the main window)
+        settings_window = tk.Toplevel(self.root)
         settings_window.title("Settings")
-        settings_window.geometry("400x400")
+        self.center_window(settings_window, 600, 650)
 
-        # Save Button
-        tk.Button(settings_window, text="Save & Apply", command=lambda: self.apply_settings(settings_window)).pack(pady=20)
+        # ========== Detection Settings ==========
+        frame1 = tk.LabelFrame(settings_window, text="Detection", padx=10, pady=10)
+        frame1.pack(fill="x", padx=10, pady=5)
 
-    def apply_settings(self, win):
-        # Apply logic (can also change theme dynamically)
-        messagebox.showinfo(
-            "Settings Applied", f"Theme: {self.theme_var.get()}\nNotifications: {'Enabled' if self.notif_var.get() else 'Disabled'}"
-        )
-        self.status_var.set("Settings applied.")
-        win.destroy()
+        # Detection mode
+        tk.Label(frame1, text="Detection Mode:").grid(row=0, column=0, sticky="w")
+        detection_mode = ttk.Combobox(frame1, state="readonly", values=self.app_metadata["detection_modes"])
+        detection_mode.set(self.settings["detection_mode"])
+        detection_mode.grid(row=0, column=1, sticky="w")
+
+        # Threshold
+        tk.Label(frame1, text="Threshold:").grid(row=1, column=0, sticky="w")
+        threshold = tk.Entry(frame1)
+        threshold.insert(0, str(self.settings["threshold"]))  # Default value or user's value
+        threshold.grid(row=1, column=1, sticky="w")
+
+        # AI Model
+        tk.Label(frame1, text="AI Model:").grid(row=2, column=0, sticky="w")
+        ai_model = ttk.Combobox(frame1, state="readonly", values=list(self.app_metadata["ai_models"].keys()))
+        ai_model.set(self.settings["ai_model"])  # Default value or user's value
+        ai_model.grid(row=2, column=1, sticky="w")
+
+        # Allowed duration
+        tk.Label(frame1, text="Allowed Drowsiness Duration (s):").grid(row=3, column=0, sticky="w")
+        allowed_dur = tk.Entry(frame1)
+        allowed_dur.insert(0, str(self.settings["allowed_drowsiness_duration"]))
+        allowed_dur.grid(row=3, column=1, sticky="w")
+
+        # ========== Alarm Settings ==========
+        frame2 = tk.LabelFrame(settings_window, text="Alarm", padx=10, pady=10)
+        frame2.pack(fill="x", padx=10, pady=5)
+
+        # Alarm enabled
+        alarm_enabled = tk.BooleanVar(value=self.settings["alarm"]["enabled"])
+        tk.Checkbutton(frame2, text="Enabled", variable=alarm_enabled).grid(row=0, column=0, sticky="w")
+
+        # Initial Volume
+        tk.Label(frame2, text="Initial Volume:").grid(row=1, column=0, sticky="w")
+        initial_volume = tk.Entry(frame2)
+        initial_volume.insert(0, str(self.settings["alarm"]["initial_volume"]))
+        initial_volume.grid(row=1, column=1, sticky="w")
+
+        # Volume increment
+        tk.Label(frame2, text="Volume Increment/sec:").grid(row=2, column=0, sticky="w")
+        vol_inc = tk.Entry(frame2)
+        vol_inc.insert(0, str(self.settings["alarm"]["volume_increment_per_second"]))
+        vol_inc.grid(row=2, column=1, sticky="w")
+
+        # Loop
+        loop = tk.BooleanVar(value=self.settings["alarm"]["loop"])
+        tk.Checkbutton(frame2, text="Loop Alarm", variable=loop).grid(row=3, column=0, sticky="w")
+
+        # Auto stop
+        auto_stop = tk.BooleanVar(value=self.settings["alarm"]["auto_stop_if_awake"])
+        tk.Checkbutton(frame2, text="Auto Stop if Awake", variable=auto_stop).grid(row=4, column=0, sticky="w")
+
+        # ========== Logging Settings ==========
+        frame3 = tk.LabelFrame(settings_window, text="Logging", padx=10, pady=10)
+        frame3.pack(fill="x", padx=10, pady=5)
+
+        tk.Label(frame3, text="Root Log Dir:").grid(row=0, column=0, sticky="w")
+        root_log = tk.Entry(frame3)
+        root_log.insert(0, self.settings["logging"]["root_log_dir"])
+        root_log.grid(row=0, column=1, sticky="w")
+
+        tk.Label(frame3, text="Filename:").grid(row=1, column=0, sticky="w")
+        filename = tk.Entry(frame3)
+        filename.insert(0, self.settings["logging"]["filename"])
+        filename.grid(row=1, column=1, sticky="w")
+
+        tk.Label(frame3, text="Image Log Dir:").grid(row=2, column=0, sticky="w")
+        image_log = tk.Entry(frame3)
+        image_log.insert(0, self.settings["logging"]["image_log_dir"])
+        image_log.grid(row=2, column=1, sticky="w")
+
+        # ========== Save Button ==========
+        def save_settings():
+            # Example: Save settings to self.settings (later you can save to file)
+            self.settings["detection_mode"] = detection_mode.get()
+            self.settings["threshold"] = float(threshold.get())
+            self.settings["ai_model"] = ai_model.get()
+            self.settings["allowed_drowsiness_duration"] = int(allowed_dur.get())
+
+            self.settings["alarm"]["enabled"] = alarm_enabled.get()
+            self.settings["alarm"]["initial_volume"] = float(initial_volume.get())
+            self.settings["alarm"]["volume_increment_per_second"] = float(vol_inc.get())
+            self.settings["alarm"]["loop"] = loop.get()
+            self.settings["alarm"]["auto_stop_if_awake"] = auto_stop.get()
+
+            self.settings["logging"]["root_log_dir"] = root_log.get()
+            self.settings["logging"]["filename"] = filename.get()
+            self.settings["logging"]["image_log_dir"] = image_log.get()
+
+            print("Saved Settings:", self.settings)
+            tools.save_to_json(self.settings, "settings.json")  # Save settings to a JSON file
+            settings_window.destroy()  # Close window
+
+        tk.Button(settings_window, text="Save", bg="green", font=("Arial", 12, "bold"), command=save_settings).pack(pady=10)
+        tk.Button(
+            settings_window,
+            text="Reset To Default",
+            bg="red",
+            command=lambda: os.remove("settings.json") if os.path.exists("settings.json") else None,
+        ).pack(pady=5)
+        ttk.Separator(settings_window, orient="horizontal").pack(fill="x", pady=2)
+        tk.Label(
+            settings_window, text="Note: Changes will take effect after restarting the application.", font=("Arial", 12, "bold"), fg="red"
+        ).pack(pady=20)
+
+    def set_settings_widow_params(self, user_settings: Dict, app_metadata):
+        """
+        Set the parameters for the settings window.
+        Must be called before opening the settings window.
+
+        :param user_settings: A dictionary containing user settings.
+        :param app_metadata: A dictionary containing application metadata.
+        :return: None
+        """
+        self.settings = user_settings
+        self.app_metadata = app_metadata
 
 
 # ---------------------- RUN APPLICATION -------------------------

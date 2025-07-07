@@ -60,6 +60,7 @@ class App:
         )
         self.application_ui.status_bar_detection_mode.set(f"Detection Mode: {detection_mode.replace('_', ' ').title()}")
         self.application_ui.set_streaming_func_for_detection(self.start_video_streaming, self.stop_video_streaming)
+        self.application_ui.set_settings_widow_params(self.settings, self.app_metadata)
         self.application_ui.open_camera_selection_window(cameras)  # Open camera selection window on startup
 
     def stats_var_utility(self):
@@ -269,13 +270,13 @@ class App:
 
 def main():
     app = App()
+    tools.config_logging()  # Configure logging settings
+    logging.info("Application started.")
     app.application_ui.start_detection()  # Start the video stream after initializing the app
     app.root.mainloop()  # Start the main event loop of the application
 
 
 if __name__ == "__main__":
-    tools.config_logging()  # Configure logging settings
-    logging.info("Application started.")
     main()  # Execute the main function of the application
     logging.info("Application finished.")
     logging.info("Exiting the application...")
