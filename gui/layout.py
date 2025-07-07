@@ -42,7 +42,7 @@ class ApplicationUI:
         self,
         root: tk.Tk,
         title="Driver Drowsiness Detection System",
-        size=(1100, 700),
+        size=(1150, 700),
         resizable=(True, True),
         stats_var_list: List[str] = None,
         abbreviations: Dict[str, str] = None,
@@ -158,6 +158,7 @@ class ApplicationUI:
         # CENTER AREA (could be a placeholder for graphs or video feed)
         self.center_frame = tk.Frame(self.top_frame, bg="white", height=500)
         self.center_frame.pack(expand=True, fill="both")  # fill="both" makes it fill the remaining space
+        self.center_frame.pack_propagate(False)  # prevent the frame from resizing to fit its contents
         self.camera_name_label = tk.Label(self.center_frame, text="Camera Feed", font=("Arial", 18, "bold"), bg="lightgrey")
         self.camera_name_label.pack(pady=5)
         self.camera_feed_label = tk.Label(self.center_frame, text="Camera Feed Placeholder", bg="white")  # To display image or video feed
