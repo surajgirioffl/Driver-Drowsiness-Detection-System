@@ -21,5 +21,10 @@
     },
     "abbreviations": {
         "EAR": "Ear Aspect Ratio"
+    },
+    "default_settings": {
+        "detection_mode": "threshold",
+        "threshold": 0.2,
+        "ai_model": "decision_tree_classifier"
     }
 }
