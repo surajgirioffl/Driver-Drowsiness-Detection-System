@@ -129,23 +129,21 @@ class App:
         frame_rgb = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
 
         # ------------------ FACE DETECTION AND DROWSINESS DETECTION ------------------
-        # Detect facial landmarks in the frame for the first face detected
-        # Below function also highlight eyes. That's why we are fetching landmarks using it.
-        res = self.face_detector.get_eye_landmarks(frame_rgb, frame_rgb.shape[1], frame_rgb.shape[0])
-        if res:
-            frame_rgb, left_eye_landmarks, right_eye_landmarks = res  # Extracting the landmarks from the result
-            # Fetching landmarks will again performed in below function call
-            # But above is required to highlight the eyes in the frame
-            # Otherwise create another function to highlight eyes in the frame based on landmarks (Future Work)
-            features = self.feature_extractor.extract_all_possible_features(frame_rgb)
-            if features:
-                result_dict = self.detection_mode_instance.detect_eye_state(features)
-                if result_dict["is_drowsy"]:
-                    self.handle_drowsiness()
-                else:
-                    self.handle_awake_state()
-                stats_data_dict = self.generate_stats_dat_dict(features, result_dict)  # Generate the stats data dictionary
-                self.application_ui.update_stats(stats_data_dict)  # Update the stats in the UI
+        all_features: None | Dict = self.feature_extractor.extract_all_possible_features(frame_rgb)
+        if all_features:
+            # Drawing landmarks on the frame for visualization
+            frame_rgb = self.face_detector.draw_landmarks(
+                frame_rgb, all_features["left_eye_landmarks_px"], all_features["right_eye_landmarks_px"]
+            )
+
+            features = all_features["features"]
+            result_dict = self.detection_mode_instance.detect_eye_state(features)
+            if result_dict["is_drowsy"]:
+                self.handle_drowsiness()
+            else:
+                self.handle_awake_state()
+            stats_data_dict = self.generate_stats_dat_dict(features, result_dict)  # Generate the stats data dictionary
+            self.application_ui.update_stats(stats_data_dict)  # Update the stats in the UI
 
         # ------------------- DISPLAYING FRAME ----------------------
         # Convert the frame to a PIL Image and display it

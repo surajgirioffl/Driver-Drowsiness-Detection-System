@@ -164,6 +164,23 @@ class FaceDetector:
             right_eye_landmarks_px.append((x, y))
         return left_eye_landmarks_px, right_eye_landmarks_px
 
+    def draw_landmarks(
+        self, image: Image, left_eye_landmarks_px: List[Tuple[int, int]], right_eye_landmarks_px: List[Tuple[int, int]]
+    ) -> Image:
+        """
+        Draw the eye landmarks on the image.
+        It is special function to draw the eye landmarks on the image.
+        This function is used to visualize the eye landmarks on the image.
+
+        :param image: Input image in RGB format.
+        :param left_eye_landmarks_px: List of pixel coordinates of left eye landmarks.
+        :param right_eye_landmarks_px: List of pixel coordinates of right eye landmarks.
+        :return: Image with eye landmarks drawn on it.
+        """
+        for x, y in left_eye_landmarks_px + right_eye_landmarks_px:
+            cv.circle(image, center=(x, y), radius=2, color=(0, 255, 0), thickness=2)
+        return image
+
     def get_all_bbox_attributes(self, landmarks: List[Dict], image_width: int, image_height: int) -> dict[str, float]:
         """
         Get the bounding box attributes for the given landmarks.
