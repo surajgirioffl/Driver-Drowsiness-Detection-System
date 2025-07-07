@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This is the main entry point for the application and contains the main logic of the application. Responsible for integrating various packages/modules and executing the main functionality.
 @init-date: 28th June 2025
-@last-modified: 06th July 2025
+@last-modified: 07th July 2025
 """
 
 from time import time
@@ -152,10 +152,10 @@ class App:
         # Convert the frame to a PIL Image and display it
         image = Image.fromarray(frame_rgb)
         # (self.application_ui.camera_feed_label.winfo_width() * 0.8, self.application_ui.camera_feed_label.winfo_height() * 0.8)
-        width = self.application_ui.center_frame.winfo_width() * 0.98  # Get the width of the center frame
-        height = self.application_ui.center_frame.winfo_height() * 0.88  # Get the height of the center frame
+        # width = self.application_ui.center_frame.winfo_width() * 0.98  # Get the width of the center frame
+        # height = self.application_ui.center_frame.winfo_height() * 0.88  # Get the height of the center frame
 
-        image.thumbnail((width, height))  # Resize the image to fit within the label even if image is much larger.
+        image.thumbnail((800, 600))  # Resize the image to fit within the label even if image is much larger.
         # image.resize((int(width), int(height)))
         # Above step is vvi because size of image vary due to different camera resolutions of different camera sources.
         self.image_for_tkinter = ImageTk.PhotoImage(image)  # ImageTk converts the PIL Image to a format that Tkinter can use
