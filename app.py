@@ -33,8 +33,11 @@ class App:
         self.drowsiness_start_time = None  # Time when drowsiness started
         self.alarm = Alarm()  # Initialize the Alarm class for sound notifications
 
-        self.settings = tools.load_json("settings.json")
-        self.app_metadata = tools.load_json("metadata.json")
+        self.app_metadata = tools.load_json("metadata.json")  # application configurations
+        self.settings = tools.load_json("settings.json")  # User's settings for the application
+        if not self.settings:
+            self.settings = self.app_metadata["default_settings"]  # Load default settings if settings.json is empty or not found
+            tools.save_to_json(self.settings, "settings.json")  # Save the default settings to settings.json
 
         detection_mode = self.settings["detection_mode"]
         if detection_mode == "threshold":
