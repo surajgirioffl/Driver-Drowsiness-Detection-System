@@ -25,6 +25,19 @@
     "default_settings": {
         "detection_mode": "threshold",
         "threshold": 0.2,
-        "ai_model": "decision_tree_classifier"
+        "ai_model": "decision_tree_classifier",
+        "allowed_drowsiness_duration": 2,
+        "alarm": {
+            "enabled": true,
+            "initial_volume": 0.5,
+            "volume_increment_per_second": 0.1,
+            "loop": true,
+            "auto_stop_if_awake": true
+        },
+        "logging": {
+            "root_log_dir": "appdata",
+            "filename": "app.log",
+            "image_log_dir": "appdata/images"
+        }
     }
 }
