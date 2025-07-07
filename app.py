@@ -39,7 +39,7 @@ class App:
         detection_mode = self.settings["detection_mode"]
         if detection_mode == "threshold":
             self.detection_mode_instance = detection_modes.ThresholdBasedDetectionMode(self)
-        elif detection_mode == "ai_mode":
+        elif detection_mode == "ai_model":
             selected_model = self.settings["ai_model"]
             predictors = self.app_metadata["ai_models"][selected_model]["predictors"]  # Get the predictors for the selected AI model
             model_path = self.app_metadata["ai_models"][selected_model]["path"]  # Get the model path for the selected AI model
