@@ -55,6 +55,7 @@ class App:
             stats_var_list=self.stats_var_for_UI,
             abbreviations=self.app_metadata["abbreviations"],
         )
+        self.application_ui.status_bar_detection_mode.set(f"Detection Mode: {detection_mode.replace('_', ' ').title()}")
         self.application_ui.open_camera_selection_window(cameras)  # Open camera selection window on startup
 
     def stats_var_utility(self):
