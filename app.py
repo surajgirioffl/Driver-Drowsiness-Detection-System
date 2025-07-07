@@ -35,6 +35,7 @@ class App:
 
         self.settings = tools.load_json("settings.json")
         self.app_metadata = tools.load_json("metadata.json")
+
         detection_mode = self.settings["detection_mode"]
         if detection_mode == "threshold":
             self.detection_mode_instance = detection_modes.ThresholdBasedDetectionMode(self)
@@ -50,7 +51,9 @@ class App:
         self.stats_var_utility()
         self.root = tk.Tk()
         self.application_ui = ApplicationUI(
-            self.root, stats_var_list=self.stats_var_for_UI, abbreviations={"EAR": "Eye Aspect Ratio", "DMS": "Driver Monitoring System"}
+            self.root,
+            stats_var_list=self.stats_var_for_UI,
+            abbreviations=self.app_metadata["abbreviations"],
         )
         self.application_ui.open_camera_selection_window(cameras)  # Open camera selection window on startup
 
@@ -153,6 +156,7 @@ class App:
         height = self.application_ui.center_frame.winfo_height() * 0.88  # Get the height of the center frame
 
         image.thumbnail((width, height))  # Resize the image to fit within the label even if image is much larger.
+        # image.resize((int(width), int(height)))
         # Above step is vvi because size of image vary due to different camera resolutions of different camera sources.
         self.image_for_tkinter = ImageTk.PhotoImage(image)  # ImageTk converts the PIL Image to a format that Tkinter can use
         # self is required for image_for_tkinter to persist, otherwise it will be destroyed by garbage collection
