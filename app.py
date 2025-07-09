@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This is the main entry point for the application and contains the main logic of the application. Responsible for integrating various packages/modules and executing the main functionality.
 @init-date: 28th June 2025
-@last-modified: 07th July 2025
+@last-modified: 09th July 2025
 """
 
 from time import time
@@ -61,6 +61,7 @@ class App:
         self.application_ui.status_bar_detection_mode.set(f"Detection Mode: {detection_mode.replace('_', ' ').title()}")
         self.application_ui.set_streaming_func_for_detection(self.start_video_streaming, self.stop_video_streaming)
         self.application_ui.set_settings_widow_params(self.settings.copy(), self.app_metadata)
+        self.application_ui.set_stop_alarm_sound_function(self.alarm.stop_sound)
         self.application_ui.open_camera_selection_window(cameras)  # Open camera selection window on startup
 
     def stats_var_utility(self):
@@ -236,6 +237,10 @@ class App:
             volume_increment_per_frame = (0.1 / 2000) * self.frame_capture_interval
             self.alarm.increase_volume(volume_increment_per_frame)  # Increase the volume of the alarm sound
 
+            # Showing stop stop alarm sound button in the UI if user has disabled auto stop feature in settings.json
+            if not self.settings["alarm"]["auto_stop_if_awake"]:
+                self.application_ui.show_stop_alarm_button()  # Show the stop alarm sound button in the UI
+
     def handle_awake_state(self) -> None:
         """
         Handle the awake state of the driver.
@@ -246,7 +251,11 @@ class App:
         # if driver is awake, reset the drowsiness state
         self.drowsiness_start_time = None
         self.is_drowsy = False  # Reset the drowsiness flag
-        self.alarm.stop_sound()  # Stop the alarm sound if it is playing
+
+        # We will stop the alarm sound only if user has enabled the auto stop feature in settings.json
+        # If user has not enabled the auto stop feature, we will not stop the alarm sound and user has to stop it manually.
+        if self.settings["alarm"]["auto_stop_if_awake"]:
+            self.alarm.stop_sound()  # Stop the alarm sound if it is playing
 
     def generate_stats_dat_dict(self, features: Dict[str, Any], result_dict: Dict[str, Any]) -> Dict[str, str]:
         features["eye_status"] = result_dict["eye_status"]

@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This module defines the layout and UI components for the Driver Drowsiness Detection System application.
 @init-date: 06th July 2025
-@last-modified: 06th July 2025
+@last-modified: 09th July 2025
 """
 
 import os
@@ -189,6 +189,16 @@ class ApplicationUI:
             font=("Arial", 14, "bold"),
             command=self.stop_detection,
         ).pack(side="left", padx=20, pady=20)
+
+        self.stop_alarm_button = tk.Button(
+            button_special_frame,
+            text="Stop Alarm Sound ⏰",
+            bg="#FF6F61",
+            padx=20,
+            pady=8,
+            font=("Arial", 14, "bold"),
+            command=self.stop_alarm_sound,
+        )
 
     def _setup_side_frame_layout(
         self, parent_frame: tk.Frame, stat_var_list: List[str], parent_frame_height: int, font_size: int = 12
@@ -501,6 +511,39 @@ class ApplicationUI:
         """
         self.settings = user_settings
         self.app_metadata = app_metadata
+
+    # ---------------------- OTHERS ---------------------
+    def show_stop_alarm_button(self):
+        """
+        Show the stop alarm button if it is not currently visible.
+        """
+        if self.stop_alarm_button.winfo_ismapped():  # winfo_ismapped() return True if the widget is currently visible else False
+            return  # Button is already visible
+        self.stop_alarm_button.pack(pady=10)
+
+    def hide_stop_alarm_button(self):
+        """
+        Hide the stop alarm button if it is currently visible.
+        """
+        if self.stop_alarm_button.winfo_ismapped():
+            self.stop_alarm_button.pack_forget()
+
+    def stop_alarm_sound(self):
+        """
+        Stop the alarm sound.
+        Note that: Before calling this function, must call set_stop_alarm_sound_function().
+        :return: None
+        """
+        self.stop_alarm_sound_function()
+        self.hide_stop_alarm_button()  # Will hide the stop alarm button after stopping the sound
+
+    def set_stop_alarm_sound_function(self, stop_alarm_sound_function):
+        """
+        Set the function to stop the alarm sound.
+        :param stop_alarm_sound_function: The function to stop the alarm sound.
+        :return: None
+        """
+        self.stop_alarm_sound_function = stop_alarm_sound_function
 
 
 # ---------------------- RUN APPLICATION -------------------------
