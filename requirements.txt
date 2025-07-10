@@ -30,6 +30,7 @@ pyinstaller-hooks-contrib==2025.5
 pyparsing==3.2.3
 python-dateutil==2.9.0.post0
 pywin32-ctypes==0.2.3
+scikit-fuzzy==0.5.0
 scikit-learn==1.7.0
 scipy==1.15.3
 sentencepiece==0.2.0
