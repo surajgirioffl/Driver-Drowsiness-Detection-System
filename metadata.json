@@ -20,7 +20,10 @@
         }
     },
     "abbreviations": {
-        "EAR": "Ear Aspect Ratio"
+        "EAR": "Ear Aspect Ratio",
+        "L": "Left",
+        "R": "Right",
+        "Avg": "Average"
     },
     "default_settings": {
         "detection_mode": "threshold",
