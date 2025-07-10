@@ -3,7 +3,7 @@
 @author: Suraj Kumar Giri
 @description: This module defines the layout and UI components for the Driver Drowsiness Detection System application.
 @init-date: 06th July 2025
-@last-modified: 09th July 2025
+@last-modified: 11th July 2025
 """
 
 import os
@@ -42,7 +42,7 @@ class ApplicationUI:
         self,
         root: tk.Tk,
         title="Driver Drowsiness Detection System",
-        size=(1150, 700),
+        size=(1200, 700),
         resizable=(True, True),
         stats_var_list: List[str] = None,
         abbreviations: Dict[str, str] = None,
@@ -233,12 +233,12 @@ class ApplicationUI:
         print("Updated PadY Value", pady)
 
         for i, stat_var_name in enumerate(stat_var_list):
-            stat_var_label = tk.Label(parent_frame, text=f"{stat_var_name}:", width=18, font=("Arial", font_size), bg="lightgrey")
-            stat_var_label.grid(row=i, column=0, padx=5, pady=pady)
+            stat_var_label = tk.Label(parent_frame, text=f"{stat_var_name}:", width=16, font=("Arial", font_size), bg="lightgrey")
+            stat_var_label.grid(row=i, column=0, padx=2, pady=pady)
 
             var_object = StringVar(value="--")  # Placeholder for actual data
-            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green", width=10)
-            value_label.grid(row=i, column=1, padx=5, pady=pady)
+            value_label = tk.Label(parent_frame, textvariable=var_object, font=("Helvetica", font_size, "bold"), fg="green", width=13)
+            value_label.grid(row=i, column=1, padx=2, pady=pady)
             self.stats_variables[stat_var_name] = var_object  # Store the StringVar for later updates
 
     def update_stats(self, stats_data_dict: Dict[str, str]) -> None:
