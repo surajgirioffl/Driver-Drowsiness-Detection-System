@@ -34,7 +34,7 @@ pywin32-ctypes==0.2.3
 scikit-fuzzy==0.5.0
 scikit-learn==1.7.0
 scipy==1.15.3
-sentencepiece==0.2.0
+sentencepiece==0.2.1
 six==1.17.0
 sounddevice==0.5.2
 threadpoolctl==3.6.0
